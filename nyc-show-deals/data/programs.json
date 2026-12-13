@@ -1,0 +1,1366 @@
+{
+ "_readme": "手工维护的数据。规则(rule)决定每周自动计算出的截止时间。时间均为纽约时间。days 用 0=周一 … 6=周日，省略时默认周二到周日（百老汇常见排期，以平台实际开放场次为准）。ends = 停演日期，过了自动不显示。verify = true 表示不同来源说法不一致，页面上会标「待核实」。 offers 里写字符串表示引用 offer_templates。type: lottery=抽签, rush=先到先得, discount=其他优惠（会员、学生、免费）。starts = 首演日期。纽约爱乐的音乐会每次构建时从官网自动抓。",
+ "verified_on": "2026-12-12",
+ "platforms": {
+  "bd": {
+   "name": "Broadway Direct",
+   "home": "https://lottery.broadwaydirect.com/",
+   "draw": "通常截止后不久抽签，结果发邮件；中签要在限定时间内付款"
+  },
+  "tc": {
+   "name": "Telecharge",
+   "home": "https://rush.telecharge.com/",
+   "default_rule": {
+    "type": "daily",
+    "open": [
+     -1,
+     "00:00"
+    ],
+    "close": [
+     -1,
+     "15:00"
+    ]
+   },
+   "default_note": "Telecharge 页面只在 0:00–15:00 显示可报名场次",
+   "draw": "每天 10:00 和 15:00 各抽一次，结果发邮件"
+  },
+  "ls": {
+   "name": "Lucky Seat",
+   "home": "https://www.luckyseat.com/",
+   "draw": "通常截止后不久抽签，结果发邮件"
+  },
+  "tt": {
+   "name": "TodayTix",
+   "home": "https://www.todaytix.com/nyc",
+   "draw": "通常截止后不久抽签，TodayTix App 推送 + 邮件"
+  },
+  "own": {
+   "name": "剧目官网",
+   "home": "",
+   "draw": "结果发邮件，具体看官网说明"
+  },
+  "met": {
+   "name": "Met Opera",
+   "home": "https://www.metopera.org/"
+  },
+  "nycb": {
+   "name": "NYC Ballet",
+   "home": "https://www.nycballet.com/"
+  },
+  "nyphil": {
+   "name": "NY Phil",
+   "home": "https://www.nyphil.org/"
+  },
+  "carnegie": {
+   "name": "Carnegie Hall",
+   "home": "https://www.carnegiehall.org/"
+  },
+  "lc": {
+   "name": "Lincoln Center",
+   "home": "https://www.lincolncenter.org/"
+  },
+  "juilliard": {
+   "name": "Juilliard",
+   "home": "https://www.juilliard.edu/"
+  }
+ },
+ "offer_templates": {
+  "met-lottery": {
+   "type": "lottery",
+   "platform": "met",
+   "price": "$25",
+   "url": "https://www.metopera.org/season/tickets/rush-page/",
+   "how": "在 Met Opera App 里对想看的场次报名。演出前两周开放，演出前一天抽签，中签后 90 分钟内付款（可开自动付款）。不是每场都有。",
+   "links": [
+    [
+     "下载 Met Opera App",
+     "https://apps.apple.com/us/app/met-opera/id6450241423"
+    ]
+   ],
+   "draw": "演出前一天抽签，App 推送；中签后 90 分钟内付款"
+  },
+  "met-ofa": {
+   "type": "discount",
+   "platform": "met",
+   "price": "免费",
+   "url": "https://on.nyc.gov/opera",
+   "how": "Opera for All：2026–27 季每月放 1 万张免费票。需纽约市居民、2019 年以来没买过 Met 票，并装 Met Opera App。"
+  },
+  "nyphil-student": {
+   "type": "rush",
+   "platform": "nyphil",
+   "price": "$25",
+   "url": "https://www.nyphil.org/concerts-tickets/special-offers-and-discounts",
+   "how": "学生 rush：高中及以上学生，用优惠码 STUDENTRUSH，可提前 10 天网上或到 Geffen Hall 买，每个学生证最多 2 张，取票要出示学生证。只限部分场次。",
+   "scrape": "student"
+  },
+  "nyphil-sameday": {
+   "type": "rush",
+   "platform": "nyphil",
+   "price": "$22",
+   "url": "https://www.nyphil.org/concerts-tickets/special-offers-and-discounts",
+   "how": "当天 rush：所有人都能买，演出当天到 David Geffen Hall Welcome Center 现场买，每人最多 2 张。只限部分场次。",
+   "scrape": "sameday"
+  },
+  "nyphil-pfa": {
+   "type": "discount",
+   "platform": "nyphil",
+   "price": "$10",
+   "url": "https://www.nyphil.org/concerts-tickets/special-offers-and-discounts",
+   "how": "Phil for All：给之前因为经济原因来不了的人的 $10 票，需要申请。"
+  }
+ },
+ "shows": [
+  {
+   "id": "aladdin",
+   "name": "Aladdin",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "bd",
+     "price": "$35",
+     "url": "https://lottery.broadwaydirect.com/show/aladdin/",
+     "rule": {
+      "type": "daily",
+      "open": [
+       -1,
+       "09:00"
+      ],
+      "close": [
+       -1,
+       "15:00"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "the-lion-king",
+   "name": "The Lion King",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "bd",
+     "price": "$35–60",
+     "url": "https://lottery.broadwaydirect.com/show/the-lion-king/",
+     "rule": {
+      "type": "daily",
+      "open": [
+       -1,
+       "09:00"
+      ],
+      "close": [
+       -1,
+       "15:00"
+      ]
+     },
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "mj",
+   "name": "MJ",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "bd",
+     "price": "$49",
+     "url": "https://lottery.broadwaydirect.com/show/mj-ny/",
+     "rule": {
+      "type": "daily",
+      "open": [
+       -1,
+       "09:00"
+      ],
+      "close": [
+       -1,
+       "15:00"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "wicked",
+   "name": "Wicked",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "bd",
+     "price": "$55",
+     "url": "https://lottery.broadwaydirect.com/show/wicked/",
+     "rule": {
+      "type": "daily",
+      "open": [
+       -1,
+       "09:00"
+      ],
+      "close": [
+       -1,
+       "15:00"
+      ]
+     },
+     "note": "另有说法：日场前一天 10:00–16:00，晚场前一天 20:00–当天 11:00",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "six",
+   "name": "Six",
+   "cat": "broadway",
+   "ends": "2027-01-03",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "bd",
+     "price": "$45",
+     "url": "https://lottery.broadwaydirect.com/show/six-ny/",
+     "rule": {
+      "type": "daily",
+      "open": [
+       -1,
+       "09:00"
+      ],
+      "close": [
+       -1,
+       "18:00"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "stranger-things-the-first-shadow",
+   "name": "Stranger Things: The First Shadow",
+   "cat": "broadway",
+   "ends": "2027-01-03",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "bd",
+     "price": "$45",
+     "url": "https://lottery.broadwaydirect.com/show/st-nyc/",
+     "rule": {
+      "type": "daily",
+      "open": [
+       -1,
+       "07:00"
+      ],
+      "close": [
+       -1,
+       "14:00"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "the-lost-boys",
+   "name": "The Lost Boys",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "bd",
+     "price": "$45",
+     "url": "https://lottery.broadwaydirect.com/show/lost-boys/",
+     "rule": {
+      "type": "daily",
+      "open": [
+       -1,
+       "07:00"
+      ],
+      "close": [
+       -1,
+       "14:00"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "schmigadoon",
+   "name": "Schmigadoon!",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "bd",
+     "price": "$45",
+     "url": "https://lottery.broadwaydirect.com/show/schmigadoon-ny/",
+     "rule": {
+      "type": "daily",
+      "open": [
+       -1,
+       "10:00"
+      ],
+      "close": [
+       -1,
+       "14:00"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "blue-man-group-a-new-holiday-surprise",
+   "name": "Blue Man Group: A New Holiday Surprise",
+   "cat": "offbroadway",
+   "ends": "2027-01-03",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "bd",
+     "price": "$35",
+     "url": "https://lottery.broadwaydirect.com/show/blue-man-group-ny/",
+     "rule": {
+      "type": "daily",
+      "open": [
+       -2,
+       "14:00"
+      ],
+      "close": [
+       -1,
+       "14:00"
+      ]
+     },
+     "note": "演出前 48 小时开放、前 24 小时截止；这里按最早场次保守估计"
+    }
+   ]
+  },
+  {
+   "id": "860",
+   "name": "860",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$59",
+     "url": "https://rush.telecharge.com/"
+    },
+    {
+     "type": "rush",
+     "platform": "tc",
+     "price": "$59",
+     "url": "https://rush.telecharge.com/",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "a-few-good-men",
+   "name": "A Few Good Men",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "own",
+     "price": "$49",
+     "url": "https://www.lct.org/shows/a-few-good-men/",
+     "rule": {
+      "type": "daily",
+      "open": [
+       -1,
+       "00:01"
+      ],
+      "close": [
+       -1,
+       "15:00"
+      ]
+     },
+     "note": "Lincoln Center Theater 自己的抽签",
+     "verify": true,
+     "draw": "每天 10:00 和 15:00 抽，结果发邮件"
+    }
+   ]
+  },
+  {
+   "id": "buena-vista-social-club",
+   "name": "Buena Vista Social Club",
+   "cat": "broadway",
+   "ends": "2027-01-17",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$49",
+     "url": "https://rush.telecharge.com/",
+     "note": "有时不在 Telecharge 上出现"
+    }
+   ]
+  },
+  {
+   "id": "downstate",
+   "name": "Downstate",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$49",
+     "url": "https://rush.telecharge.com/",
+     "note": "17 岁以上"
+    }
+   ]
+  },
+  {
+   "id": "galileo",
+   "name": "Galileo",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$45",
+     "url": "https://rush.telecharge.com/"
+    }
+   ]
+  },
+  {
+   "id": "the-great-gatsby",
+   "name": "The Great Gatsby",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$45",
+     "url": "https://rush.telecharge.com/"
+    }
+   ]
+  },
+  {
+   "id": "here-there-are-blueberries",
+   "name": "Here There Are Blueberries",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$49",
+     "url": "https://rush.telecharge.com/",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "inter-alia",
+   "name": "Inter Alia",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$45",
+     "url": "https://rush.telecharge.com/"
+    }
+   ]
+  },
+  {
+   "id": "it-s-a-wonderful-life-a-live-radio-play",
+   "name": "It's a Wonderful Life: A Live Radio Play",
+   "cat": "broadway",
+   "ends": "2027-01-03",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$49",
+     "url": "https://rush.telecharge.com/"
+    },
+    {
+     "type": "rush",
+     "platform": "tc",
+     "price": "$49",
+     "url": "https://rush.telecharge.com/",
+     "when": "当天 11:00 起"
+    }
+   ]
+  },
+  {
+   "id": "maybe-happy-ending",
+   "name": "Maybe Happy Ending",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$20–49",
+     "url": "https://rush.telecharge.com/",
+     "verify": true
+    }
+   ]
+  },
+  {
+   "id": "much-ado-about-nothing",
+   "name": "Much Ado About Nothing",
+   "cat": "broadway",
+   "ends": "2027-01-10",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$49",
+     "url": "https://rush.telecharge.com/"
+    }
+   ]
+  },
+  {
+   "id": "oh-mary",
+   "name": "Oh, Mary!",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$47",
+     "url": "https://rush.telecharge.com/"
+    }
+   ]
+  },
+  {
+   "id": "operation-mincemeat",
+   "name": "Operation Mincemeat",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$49",
+     "url": "https://rush.telecharge.com/"
+    }
+   ]
+  },
+  {
+   "id": "the-outsiders",
+   "name": "The Outsiders",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$49",
+     "url": "https://rush.telecharge.com/"
+    }
+   ]
+  },
+  {
+   "id": "wanted",
+   "name": "Wanted",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$35",
+     "url": "https://rush.telecharge.com/"
+    }
+   ]
+  },
+  {
+   "id": "august-wilson-s-seven-guitars",
+   "name": "August Wilson's Seven Guitars",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$49",
+     "url": "https://rush.telecharge.com/",
+     "note": "不定期开放"
+    }
+   ]
+  },
+  {
+   "id": "jamie-allan-s-amaze",
+   "name": "Jamie Allan's Amaze",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$49",
+     "url": "https://rush.telecharge.com/"
+    },
+    {
+     "type": "rush",
+     "platform": "tc",
+     "price": "$49",
+     "url": "https://rush.telecharge.com/",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "a-kidman-carol",
+   "name": "A Kidman Carol",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$30",
+     "url": "https://rush.telecharge.com/"
+    },
+    {
+     "type": "rush",
+     "platform": "tc",
+     "price": "$39",
+     "url": "https://rush.telecharge.com/",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "little-shop-of-horrors",
+   "name": "Little Shop of Horrors",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tc",
+     "price": "$40",
+     "url": "https://rush.telecharge.com/"
+    }
+   ]
+  },
+  {
+   "id": "the-book-of-mormon",
+   "name": "The Book of Mormon",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "ls",
+     "price": "$49",
+     "url": "https://www.luckyseat.com/shows/thebookofmormon-newyork",
+     "rule": {
+      "type": "daily",
+      "close": [
+       -1,
+       "09:30"
+      ]
+     },
+     "note": "截止时间有「前一天 9:30」和「当天 9:30」两种说法，这里按更早的算；官网另有每月 $15 抽签",
+     "verify": true
+    },
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$49",
+     "url": "https://www.todaytix.com/nyc/shows/127-the-book-of-mormon",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "hadestown",
+   "name": "Hadestown",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "ls",
+     "price": "$49",
+     "url": "https://www.luckyseat.com/shows/hadestown-newyork",
+     "rule": {
+      "type": "daily",
+      "close": [
+       -1,
+       "09:30"
+      ],
+      "weekend_by_friday": [
+       5,
+       6,
+       0
+      ]
+     },
+     "note": "周六、周日、周一的场次在前一个周五 9:30 截止"
+    }
+   ]
+  },
+  {
+   "id": "dolly-a-true-original-musical",
+   "name": "Dolly: A True Original Musical",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "ls",
+     "price": "$45",
+     "url": "https://www.luckyseat.com/shows/dolly-newyork-2026Nov",
+     "rule": {
+      "type": "daily",
+      "close": [
+       -1,
+       "10:30"
+      ],
+      "weekend_by_friday": [
+       5,
+       6
+      ]
+     },
+     "note": "周末场次在前一个周五 10:30 截止"
+    }
+   ]
+  },
+  {
+   "id": "other-desert-cities",
+   "name": "Other Desert Cities",
+   "cat": "broadway",
+   "ends": "2027-01-17",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "ls",
+     "price": "$49",
+     "url": "https://www.luckyseat.com/shows/otherdesertcities-newyork-2026Sep",
+     "rule": {
+      "type": "daily",
+      "close": [
+       -1,
+       "10:30"
+      ],
+      "weekend_by_friday": [
+       5,
+       6
+      ]
+     },
+     "note": "周末场次在前一个周五 10:30 截止"
+    },
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$49",
+     "url": "https://www.todaytix.com/nyc/shows/47066-other-desert-cities",
+     "when": "当天 9:00 起"
+    }
+   ]
+  },
+  {
+   "id": "now-you-see-me-live",
+   "name": "Now You See Me Live",
+   "cat": "broadway",
+   "ends": "2027-01-03",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "ls",
+     "price": "$42",
+     "url": "https://www.luckyseat.com/shows/nowyouseemelive-newyork-2026Oct",
+     "rule": {
+      "type": "daily",
+      "close": [
+       -1,
+       "10:30"
+      ]
+     },
+     "note": "截止时间没查到，按 Lucky Seat 常见的前一天 10:30 估计",
+     "verify": true,
+     "draw": "每天 11:00 开奖，结果发邮件"
+    },
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$42",
+     "url": "https://www.todaytix.com/nyc/shows/48040-now-you-see-me-live",
+     "when": "当天 9:00 起"
+    }
+   ]
+  },
+  {
+   "id": "paranormal-activity",
+   "name": "Paranormal Activity",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "ls",
+     "price": "$40",
+     "url": "https://www.luckyseat.com/shows/paranormalactivity-newyork-2026Jul"
+    },
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$40",
+     "url": "https://www.todaytix.com/nyc/shows/46971-paranormal-activity",
+     "when": "当天 9:00 起"
+    }
+   ]
+  },
+  {
+   "id": "a-christmas-carol-the-musical",
+   "name": "A Christmas Carol (the Musical)",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "ls",
+     "price": "$54",
+     "url": "https://www.luckyseat.com/shows/achristmascarol-newyork-2026Dec"
+    }
+   ]
+  },
+  {
+   "id": "the-conversation",
+   "name": "The Conversation",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "ls",
+     "price": "$39",
+     "url": "https://www.luckyseat.com/shows/theconversation-newyork-2026Nov"
+    }
+   ]
+  },
+  {
+   "id": "perfect-crime",
+   "name": "Perfect Crime",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "ls",
+     "price": "$39",
+     "url": "https://www.luckyseat.com/shows/perfectcrime-newyork-2025Apr"
+    }
+   ]
+  },
+  {
+   "id": "singfeld-a-musical-about-nothing",
+   "name": "Singfeld! A Musical About Nothing",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "ls",
+     "price": "$39",
+     "url": "https://www.luckyseat.com/"
+    }
+   ]
+  },
+  {
+   "id": "traitorz-the-unauthorized-musical-parody",
+   "name": "Traitorz: The Unauthorized Musical Parody",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "ls",
+     "price": "$39",
+     "url": "https://www.luckyseat.com/shows/traitorz-newyork-2026Oct"
+    }
+   ]
+  },
+  {
+   "id": "the-rocky-horror-show",
+   "name": "The Rocky Horror Show",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tt",
+     "price": "$30",
+     "url": "https://www.todaytix.com/nyc/shows/43905-the-rocky-horror-show-on-broadway",
+     "rule": {
+      "type": "daily",
+      "open": [
+       -1,
+       "17:00"
+      ],
+      "close": [
+       0,
+       "09:00"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "the-fantasticks",
+   "name": "The Fantasticks",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tt",
+     "price": "$30",
+     "url": "https://www.todaytix.com/nyc/shows/47137-the-fantasticks-on-broadway"
+    },
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$45",
+     "url": "https://www.todaytix.com/nyc/shows/47137-the-fantasticks-on-broadway",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "a-view-from-the-bridge",
+   "name": "A View from the Bridge",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tt",
+     "price": "$10",
+     "url": "https://www.todaytix.com/nyc/shows/46495-a-view-from-the-bridge"
+    }
+   ]
+  },
+  {
+   "id": "wild-rose",
+   "name": "Wild Rose",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tt",
+     "price": "$29",
+     "url": "https://www.todaytix.com/nyc/shows/48493-wild-rose"
+    }
+   ]
+  },
+  {
+   "id": "spring-awakening",
+   "name": "Spring Awakening",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tt",
+     "price": "$40",
+     "url": "https://www.todaytix.com/nyc/shows/14428-spring-awakening"
+    }
+   ]
+  },
+  {
+   "id": "the-dead-1904",
+   "name": "The Dead, 1904",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tt",
+     "price": "$59",
+     "url": "https://www.todaytix.com/nyc/shows/42890-the-dead-1904"
+    }
+   ]
+  },
+  {
+   "id": "hamilton",
+   "name": "Hamilton",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "own",
+     "price": "$10",
+     "url": "https://hamiltonmusical.com/new-york/tickets/#lottery",
+     "rule": {
+      "type": "weekly",
+      "open": [
+       4,
+       "10:00"
+      ],
+      "close": [
+       3,
+       "12:00"
+      ]
+     },
+     "draw": "周四 12:00–16:00 出结果，邮件通知"
+    }
+   ]
+  },
+  {
+   "id": "harry-potter-and-the-cursed-child",
+   "name": "Harry Potter and the Cursed Child",
+   "cat": "broadway",
+   "offers": [
+    {
+     "type": "lottery",
+     "platform": "tt",
+     "price": "$40",
+     "url": "https://www.todaytix.com/nyc/shows/13709-harry-potter-and-the-cursed-child-on-broadway",
+     "rule": {
+      "type": "weekly",
+      "open": [
+       0,
+       "00:01"
+      ],
+      "close": [
+       4,
+       "13:00"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "juliet",
+   "name": "& Juliet",
+   "cat": "broadway",
+   "ends": "2027-01-03",
+   "offers": [
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$49",
+     "url": "https://www.todaytix.com/nyc/shows/25598-and-juliet-on-broadway",
+     "when": "当天 9:00 起"
+    }
+   ]
+  },
+  {
+   "id": "2-22-a-ghost-story",
+   "name": "2:22 – A Ghost Story",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$40",
+     "url": "https://www.todaytix.com/nyc/shows/47218-2-22-a-ghost-story",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "the-curious-case-of-benjamin-button",
+   "name": "The Curious Case of Benjamin Button",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$48",
+     "url": "https://www.todaytix.com/nyc/shows/46894-the-curious-case-of-benjamin-button",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "fantasma",
+   "name": "Fantasma",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$38",
+     "url": "https://www.todaytix.com/nyc/shows/48359-fantasma",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "a-ghost-in-your-ear",
+   "name": "A Ghost in Your Ear",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$43",
+     "url": "https://www.todaytix.com/nyc/shows/47577-a-ghost-in-your-ear",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "the-heart",
+   "name": "The Heart",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$28",
+     "url": "https://www.todaytix.com/nyc/shows/46809-the-heart",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "hole",
+   "name": "Hole!",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$33",
+     "url": "https://www.todaytix.com/nyc/shows/47083-hole",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "imitation-of-life",
+   "name": "Imitation of Life",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$57",
+     "url": "https://www.todaytix.com/nyc/shows/46309-imitation-of-life",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "the-king-s-critique",
+   "name": "The King's Critique",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$35",
+     "url": "https://www.todaytix.com/nyc/shows/47808-the-kings-critique",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "midnight",
+   "name": "Midnight",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$53",
+     "url": "https://www.todaytix.com/nyc/shows/47251-midnight",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "nutcracker-rouge-by-company-xiv",
+   "name": "Nutcracker Rouge by Company XIV",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$49",
+     "url": "https://www.todaytix.com/nyc/shows/26672-nutcracker-rouge-by-company-xiv",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "rope",
+   "name": "Rope",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$38",
+     "url": "https://www.todaytix.com/nyc/shows/48041-rope",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "saigon",
+   "name": "Saigon",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$25",
+     "url": "https://www.todaytix.com/nyc/shows/47281-saigon",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "slam-frank",
+   "name": "Slam Frank",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$40",
+     "url": "https://www.todaytix.com/nyc/shows/47340-slam-frank",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "the-steel-man",
+   "name": "The Steel Man",
+   "cat": "offbroadway",
+   "offers": [
+    {
+     "type": "rush",
+     "platform": "tt",
+     "price": "$28",
+     "url": "https://www.todaytix.com/nyc/shows/48332-the-steel-man",
+     "when": "当天"
+    }
+   ]
+  },
+  {
+   "id": "met-samson-et-dalila",
+   "name": "Samson et Dalila",
+   "cat": "opera",
+   "ends": "2026-12-23",
+   "info": "https://www.metopera.org/",
+   "offers": [
+    "met-lottery",
+    "met-ofa"
+   ]
+  },
+  {
+   "id": "met-maria-stuarda",
+   "name": "Maria Stuarda",
+   "cat": "opera",
+   "starts": "2026-12-06",
+   "ends": "2026-12-22",
+   "info": "https://www.metopera.org/",
+   "offers": [
+    "met-lottery",
+    "met-ofa"
+   ]
+  },
+  {
+   "id": "met-magic-flute",
+   "name": "The Magic Flute（节日版）",
+   "cat": "opera",
+   "starts": "2026-12-11",
+   "ends": "2027-01-03",
+   "info": "https://www.metopera.org/",
+   "offers": [
+    "met-lottery",
+    "met-ofa"
+   ]
+  },
+  {
+   "id": "met-fanciulla",
+   "name": "La Fanciulla del West",
+   "cat": "opera",
+   "starts": "2026-12-31",
+   "ends": "2027-01-30",
+   "info": "https://www.metopera.org/",
+   "offers": [
+    "met-lottery",
+    "met-ofa"
+   ]
+  },
+  {
+   "id": "nycb-nutcracker",
+   "name": "George Balanchine's The Nutcracker",
+   "cat": "ballet",
+   "ends": "2027-01-03",
+   "info": "https://www.nycballet.com/",
+   "offers": [
+    {
+     "type": "discount",
+     "platform": "nycb",
+     "price": "$30",
+     "url": "https://www.nycballet.com/season-and-tickets/30-for-30",
+     "how": "$30 for 30：13–30 岁，提前注册并验证年龄（要 5 个工作日以上）。每周二中午放出当周场次的票，每人最多 2 张。",
+     "blackout": {
+      "from": "2026-11-27",
+      "to": "2027-01-03",
+      "msg": "The Nutcracker 不适用 $30 for 30。冬季演出季开始后恢复。"
+     }
+    }
+   ]
+  },
+  {
+   "id": "nycb-season",
+   "name": "NYC Ballet 冬季演出季",
+   "cat": "ballet",
+   "starts": "2027-01-20",
+   "info": "https://www.nycballet.com/",
+   "verify": true,
+   "offers": [
+    {
+     "type": "discount",
+     "platform": "nycb",
+     "price": "$30",
+     "url": "https://www.nycballet.com/season-and-tickets/30-for-30",
+     "how": "$30 for 30：13–30 岁，提前注册并验证年龄（要 5 个工作日以上）。每周二中午放出当周场次的票，网上买或当天去票房，每人最多 2 张。"
+    }
+   ],
+   "note": "开始日期是估计的，以官网为准"
+  },
+  {
+   "id": "carnegie-hall",
+   "name": "Carnegie Hall 音乐会",
+   "cat": "classical",
+   "info": "https://www.carnegiehall.org/Calendar",
+   "offers": [
+    {
+     "type": "rush",
+     "platform": "carnegie",
+     "price": "$10",
+     "url": "https://www.carnegiehall.org/Events/Discount-Programs/Rush-Tickets",
+     "verify": true,
+     "how": "当天 $10 rush（视线受阻座位），需要 carnegiehall.org 账号，票发到手机钱包。有消息说这个项目暂停了，演出当天上官网看有没有。"
+    },
+    {
+     "type": "discount",
+     "platform": "carnegie",
+     "price": "$10",
+     "url": "https://www.carnegiehall.org/Events/Discount-Programs/Student-Insider",
+     "how": "Student Insider：学生免费注册，大部分 Stern 大厅的演出可以买 $10 的 Parquet 座位，演出当天在票房买。"
+    },
+    {
+     "type": "discount",
+     "platform": "carnegie",
+     "price": "$20",
+     "url": "https://www.carnegiehall.org/Events/Discount-Programs",
+     "how": "Notables 会员（40 岁及以下）：部分演出 $20。"
+    }
+   ]
+  },
+  {
+   "id": "lincoln-center-presents",
+   "name": "Lincoln Center Presents（免费 / 随意付）",
+   "cat": "classical",
+   "info": "https://www.lincolncenter.org/",
+   "offers": [
+    {
+     "type": "discount",
+     "platform": "lc",
+     "price": "免费 / 随意付",
+     "url": "https://www.lincolncenter.org/series/visit/info/discounts-and-offers",
+     "how": "Lincoln Center 自己主办的大部分节目免费或随意付；David Rubenstein Atrium 的活动免费。"
+    }
+   ]
+  },
+  {
+   "id": "juilliard",
+   "name": "Juilliard 学生音乐会",
+   "cat": "classical",
+   "info": "https://www.juilliard.edu/",
+   "offers": [
+    {
+     "type": "discount",
+     "platform": "juilliard",
+     "price": "免费",
+     "url": "https://www.juilliard.edu/",
+     "how": "Juilliard 全年都有免费音乐会（管弦乐、室内乐、独奏），在官网日历上找，有些要提前领票。"
+    }
+   ]
+  }
+ ]
+}
