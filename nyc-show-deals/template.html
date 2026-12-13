@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>纽约演出抽签 / Rush / 优惠票清单</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#1f1b16;--mute:#6f675d;--line:#e8e1d6;--accent:#b4232a;--accent-soft:#fbe9e9;--ok:#2f7d4f;--ok-soft:#e5f3ea;--warn:#9a6200;--warn-soft:#fff4dc;--star:#d99a00}
+@media (prefers-color-scheme:dark){:root{--bg:#16130f;--card:#201c17;--ink:#f2ece3;--mute:#a89f93;--line:#352f27;--accent:#ff6b6b;--accent-soft:#3a1f1f;--ok:#6fcf97;--ok-soft:#1d3326;--warn:#f2c46d;--warn-soft:#3a2f17;--star:#f2c46d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:28px 18px 64px}
+header h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute)}
+button{font:inherit;color:inherit;cursor:pointer}
+.tabs{display:flex;gap:4px;margin:22px 0 4px;border-bottom:1px solid var(--line)}
+.tab{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+.tab span{font-weight:400;font-size:12px;margin-left:4px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0}
+.bar .lab{font-size:12px;color:var(--mute);width:36px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 11px;font-size:13px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 0;font-size:13px;color:var(--mute)}
+.tools label{display:flex;gap:6px;align-items:center}
+.tools input[type=search]{flex:1;min-width:180px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit}
+.next{margin:18px 0 0;padding:14px 16px;border-radius:14px;background:var(--accent-soft)}
+.next b{color:var(--accent)}
+.hint{margin:18px 0;padding:14px 16px;border-radius:14px;background:var(--card);border:1px dashed var(--line);color:var(--mute)}
+h2{font-size:18px;margin:30px 0 4px}
+h2 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.day{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--mute);position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:1}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}
+.row.done .name{text-decoration:line-through;color:var(--mute)}
+.t{font-variant-numeric:tabular-nums;font-weight:700;font-size:16px}
+.t small{display:block;font-weight:400;font-size:11px;color:var(--mute)}
+.name{font-weight:600}
+.meta{font-size:12.5px;color:var(--mute);margin-top:2px}
+.tl{list-style:none;margin:6px 0 2px;padding:0 0 0 2px;font-size:12.5px;border-left:2px solid var(--line)}
+.tl li{display:flex;align-items:baseline;gap:6px;padding:1px 0 1px 8px}
+.tl i{flex:none;font-style:normal;font-size:11px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 5px}
+.tl b{font-weight:600}
+.grp{margin:22px 0 4px;font-size:15px}
+.grp small{font-weight:400;color:var(--mute);font-size:12px}
+.explain{font-size:13px;color:var(--mute);margin:4px 0 8px;line-height:1.55}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);margin:0 4px 2px 0;color:var(--mute);white-space:nowrap}
+.tag.v{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.tag.ty{color:var(--ink)}
+.act{display:flex;gap:8px;align-items:center}
+.go{background:var(--accent);color:#fff;text-decoration:none;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.act input{width:18px;height:18px;accent-color:var(--ok);cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;gap:6px}
+.card.want{border-color:var(--star);box-shadow:0 0 0 1px var(--star) inset}
+.card h3{margin:0;font-size:15px;line-height:1.35}
+.card h3 a{color:inherit;text-decoration:none}
+.card h3 a:hover{text-decoration:underline}
+.card .offers{display:flex;flex-wrap:wrap}
+.card .btns{display:flex;gap:6px;margin-top:auto;padding-top:4px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;font-size:13px}
+.btn.on{background:var(--star);border-color:var(--star);color:#1f1b16}
+.btn.seen.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.small{padding:3px 8px;font-size:12px}
+.ask{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--mute);flex-wrap:wrap}
+.offer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+.offer p{margin:5px 0;font-size:13.5px}
+.offer a.l{color:var(--accent);font-size:13px;margin-right:10px}
+.alert{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:7px 10px;font-size:13px}
+.dates{background:var(--ok-soft);color:var(--ok);border-radius:8px;padding:7px 10px;font-size:13px}
+.empty{color:var(--mute);padding:12px 0}
+.seenrow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:6px 0}
+.seenrow .ask{justify-content:flex-end}
+footer{margin-top:44px;font-size:12.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px}
+footer a{color:inherit}
+[hidden]{display:none!important}
+@media (max-width:560px){.row{grid-template-columns:52px 1fr}.act{grid-column:1/-1;justify-content:flex-end}.seenrow{flex-direction:column;align-items:stretch}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>🎭 纽约演出抽签 / Rush / 优惠票</h1>
+  <p id="sub"></p>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab" role="tab" data-tab="week">本周可抽<span id="n-week"></span></button>
+  <button class="tab" role="tab" data-tab="all">正在上演<span id="n-all"></span></button>
+  <button class="tab" role="tab" data-tab="seen">看过<span id="n-seen"></span></button>
+</nav>
+
+<div class="bar" id="f-cat"><span class="lab">类别</span></div>
+<div class="bar" id="f-type"><span class="lab">类型</span></div>
+<div class="bar" id="f-plat"><span class="lab">平台</span></div>
+
+<section id="v-week">
+  <div class="tools">
+    <label><input type="checkbox" id="onlyWant" checked> 只看我感兴趣的</label>
+    <button class="btn small" id="ics">📅 把这些抽签截止导出到日历</button>
+  </div>
+  <div class="next" id="next"></div>
+  <div id="week-body"></div>
+</section>
+
+<section id="v-all" hidden>
+  <div class="tools">
+    <input type="search" id="q" placeholder="搜剧名…">
+    <label><input type="checkbox" id="showArchived"> 也显示已归档的</label>
+  </div>
+  <div class="grid" id="all-body"></div>
+</section>
+
+<section id="v-seen" hidden>
+  <div id="seen-body"></div>
+</section>
+
+<footer>
+  <p>⭐ 在「正在上演」里点「感兴趣」，它就会出现在「本周可抽」里，告诉你怎么抢、这周能抽哪些场。看过以后点「看过」，选「归档」或「还想再看」（还想再看的会继续留在本周可抽里）。这些选择只存在你自己的浏览器里。</p>
+  <p>⚠️ 抽签都要你自己点进去报名（平台规则禁止自动报名）。截止时间是按各平台规则推算的，标「待核实」的是不同来源说法不一致，一切以报名页为准。百老汇排期默认周二到周日。纽约爱乐音乐会每周自动从官网更新，其他剧目是手工核对的。</p>
+  <p id="foot"></p>
+</footer>
+</main>
+
+<script>
+const D = /*DATA*/null;
+const CATS = {all:"全部", broadway:"百老汇", offbroadway:"外百老汇", opera:"歌剧", ballet:"芭蕾", classical:"交响乐 / 音乐会"};
+const TYPES = {all:"全部", lottery:"🎟 抽签", rush:"⚡ Rush 先到先得", discount:"💸 其他优惠"};
+const TYPE_SHORT = {lottery:"🎟 抽签", rush:"⚡ Rush", discount:"💸 优惠"};
+const WD = ["周日","周一","周二","周三","周四","周五","周六"];
+
+// ---------- saved state (this browser only) ----------
+const KEY = "nyc-show-deals:v2";
+const S = Object.assign({status:{}, entered:[]}, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const entered = new Set(S.entered);
+function save(){ S.entered = [...entered]; localStorage.setItem(KEY, JSON.stringify(S)); }
+const st = id => S.status[id]?.s;                       // want | again | archived | undefined
+const wanted = id => st(id) === "want" || st(id) === "again";
+function setStatus(show, s){
+  if(!s) delete S.status[show.id];
+  else S.status[show.id] = {s, name: show.name, cat: show.cat, at: new Date().toISOString().slice(0,10)};
+  save(); render();
+}
+
+// ---------- filters ----------
+const F = {tab: localStorage.getItem(KEY+":tab") || "week", cat:"all", type:"all", plat:"all", q:"", onlyWant:true, showArchived:false};
+const offerOk = o => (F.type==="all"||o.type===F.type) && (F.plat==="all"||o.platform===F.plat);
+const showOk = s => (F.cat==="all"||s.cat===F.cat) && s.offers.some(offerOk);
+
+// ---------- time helpers (always New York time) ----------
+const fmt = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"numeric",day:"numeric",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+const WDI = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+function P(iso){const o={};for(const p of fmt.formatToParts(new Date(iso)))o[p.type]=p.value;return o;}
+const dayLabel = iso => {const p=P(iso);return `${WD[WDI[p.weekday]]} ${p.month}/${p.day}`;};
+const hm = iso => {const p=P(iso);return `${p.hour}:${p.minute}`;};
+function dLabel(d){const [y,m,dd]=d.slice(0,10).split("-").map(Number);return `${WD[new Date(Date.UTC(y,m-1,dd)).getUTCDay()]} ${m}/${dd}`;}
+const md = d => {const [,m,dd]=d.split("-").map(Number);return `${m}/${dd}`;};
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today = new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
+
+function runLabel(s){
+  if(s.starts && s.starts > today) return `${md(s.starts)} 开演` + (s.ends && s.ends !== s.starts ? ` – ${md(s.ends)}` : "");
+  if(s.ends) return s.starts === s.ends ? md(s.ends) : `演到 ${md(s.ends)}`;
+  return s.this_week ? "本周有演出" : "";
+}
+
+// ---------- lottery rows ----------
+function lotteryRows(shows){
+  const rows = [];
+  for(const s of shows) s.offers.forEach((o, i) => {
+    if(o.type !== "lottery" || !offerOk(o)) return;
+    if(o.rounds === null) rows.push({s, o, r:null, key:`${s.id}|${i}|?`});
+    else for(const r of o.rounds) rows.push({s, o, r, key:`${s.id}|${i}|${r.perf || r.perf_week}`});
+  });
+  return rows;
+}
+function rowHtml({s, o, r, key}){
+  const now = new Date();
+  let sign = "点进去看开放时间";
+  if(r){
+    const opens = r.open ? (new Date(r.open) > now ? `${dayLabel(r.open)} ${hm(r.open)} 开放 → ` : "已开放 → ") : "";
+    sign = `${opens}<b>${dayLabel(r.close)} ${hm(r.close)} 截止</b>`;
+  }
+  const perf = !r ? (runLabel(s) || "见官网") : r.perf ? dLabel(r.perf) : `${md(r.perf_week)} – ${md(r.perf_week_end)} 整周`;
+  return `<div class="row${entered.has(key)?" done":""}">
+    <div class="t">${r ? hm(r.close) : "?"}<small>${r ? "截止" : "时间待查"}</small></div>
+    <div><div class="name">${esc(s.name)}</div>
+      <div class="meta"><span class="tag">${esc(o.platform)}</span><span class="tag">${esc(o.price)}</span>${o.verify?'<span class="tag v">待核实</span>':""}</div>
+      <ol class="tl"><li><i>报名</i>${sign}</li><li><i>开奖</i>${esc(o.draw || "看平台通知")}</li><li><i>演出</i>${esc(perf)}</li></ol>
+      ${o.note?`<div class="meta">${esc(o.note)}</div>`:""}${o.how?`<div class="meta">${esc(o.how)}</div>`:""}</div>
+    <div class="act"><a class="go" href="${esc(o.url)}" target="_blank" rel="noopener">去报名 →</a>
+      <input type="checkbox" title="已报名" data-entered="${esc(key)}" ${entered.has(key)?"checked":""}></div></div>`;
+}
+
+// ---------- views ----------
+function weekShows(){
+  return D.shows.filter(s => (!F.onlyWant || wanted(s.id)) && st(s.id) !== "archived" && (F.cat==="all"||s.cat===F.cat));
+}
+let currentRows = [];
+function renderWeek(){
+  const shows = weekShows(), now = new Date();
+  const el = document.getElementById("week-body"), next = document.getElementById("next");
+  if(F.onlyWant && !Object.values(S.status).some(x => x.s==="want"||x.s==="again")){
+    next.hidden = true;
+    el.innerHTML = `<div class="hint">还没有感兴趣的演出。去 <b>正在上演</b> 点 ☆ 感兴趣，这里就会列出它们这周怎么抽、什么时候截止。<br>或者取消勾选「只看我感兴趣的」，先看全部。</div>`;
+    currentRows = []; return;
+  }
+  const rows = lotteryRows(shows).filter(x => !x.r || new Date(x.r.close) >= now);
+  rows.sort((a,b) => (!a.r - !b.r) || (a.r && b.r && a.r.close.localeCompare(b.r.close)) || a.s.name.localeCompare(b.s.name));
+  currentRows = rows.filter(x => x.r);
+
+  const up = currentRows.filter(x => !entered.has(x.key));
+  next.hidden = false;
+  if(up.length){
+    const t = up[0].r.close, same = up.filter(x => x.r.close === t), mins = Math.round((new Date(t) - now)/60000);
+    const left = mins < 60 ? `${mins} 分钟` : mins < 1440 ? `${Math.floor(mins/60)} 小时 ${mins%60} 分` : `${Math.floor(mins/1440)} 天`;
+    next.innerHTML = `⏰ 下一个截止：<b>${dayLabel(t)} ${hm(t)}</b>（还有 ${left}）—— ${[...new Set(same.map(x => esc(x.s.name)))].join("、")}`;
+  } else next.innerHTML = rows.length ? "有截止时间的都报完了 🎉" : "这个筛选下这周没有要抽的签。";
+
+  let h = "";
+  if(F.type==="all"||F.type==="lottery"){
+    h += `<h2>🎟 抽签 <small>按截止时间排序 · 勾选 = 已报名</small></h2>`;
+    h += `<p class="explain">每个抽签都按 <b>报名 → 开奖 → 演出</b> 三步列出。大部分是<b>一场一抽</b>：演出前一天左右截止，开奖后当天或第二天就去看。少数是<b>一周一抽</b>：这周报名，抽的是下一周的票。</p>`;
+    const groups = [
+      ["一场一抽 · " + `${md(D.week_start)} – ${md(D.week_end)} 的演出`, rows.filter(x => x.r && x.r.perf)],
+      ["一周一抽 · 现在报名，抽下一周的票", rows.filter(x => x.r && !x.r.perf)],
+      ["开放时间没查到 · 点进去看", rows.filter(x => !x.r)],
+    ];
+    for(const [title, xs] of groups){
+      if(!xs.length) continue;
+      h += `<h3 class="grp">${esc(title)} <small>${xs.length} 个</small></h3>`;
+      let last = null;
+      for(const x of xs){
+        const d = x.r ? dayLabel(x.r.close) + " 截止" : null;
+        if(d && d !== last){ h += `<div class="day">${d}</div>`; last = d; }
+        h += rowHtml(x);
+      }
+    }
+    if(!rows.length) h += `<div class="empty">这个筛选下没有抽签。</div>`;
+  }
+  const other = [];
+  for(const s of shows){
+    if(!s.this_week) continue;
+    const os = s.offers.filter(o => o.type !== "lottery" && offerOk(o));
+    if(os.length) other.push([s, os]);
+  }
+  if(F.type !== "lottery"){
+    h += `<h2>⚡ Rush & 💸 其他优惠 <small>这周有演出的</small></h2>`;
+    h += other.map(([s, os]) => `<div class="offer"><div class="name">${esc(s.name)} <span class="tag">${esc(CATS[s.cat])}</span>${s.info?`<a class="l" href="${esc(s.info)}" target="_blank" rel="noopener">演出页 →</a>`:""}</div>
+      ${os.map(o => `<p><span class="tag ty">${TYPE_SHORT[o.type]}</span><span class="tag">${esc(o.platform)}</span><span class="tag">${esc(o.price)}</span>${o.verify?'<span class="tag v">待核实</span>':""}${esc(o.when||"")}
+        ${o.how?`<br>${esc(o.how)}`:""}${o.note?`<br><span class="meta">${esc(o.note)}</span>`:""}</p>
+        ${o.alert?`<p class="alert">${esc(o.alert)}</p>`:""}
+        ${o.dates ? (o.dates.length ? `<p class="dates">官网列出可用场次：${o.dates.map(d => esc(dLabel(d)+" "+d.slice(11))).join("、")}</p>` : `<p class="meta">官网暂时没列出可用场次，演出前再看看。</p>`) : ""}
+        <p><a class="l" href="${esc(o.url)}" target="_blank" rel="noopener">${o.type==="rush"?"去抢":"去看"} →</a>${(o.links||[]).map(([t,u]) => `<a class="l" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} →</a>`).join("")}</p>`).join("")}
+    </div>`).join("") || `<div class="empty">这个筛选下没有。</div>`;
+  }
+  el.innerHTML = h;
+}
+
+function card(s){
+  const status = st(s.id);
+  const offers = s.offers.map(o => `<span class="tag ty" title="${esc(o.how||o.note||"")}">${TYPE_SHORT[o.type]} ${esc(o.platform)} ${esc(o.price)}</span>`).join("");
+  return `<div class="card${wanted(s.id)?" want":""}">
+    <h3>${s.info?`<a href="${esc(s.info)}" target="_blank" rel="noopener">${esc(s.name)}</a>`:esc(s.name)}</h3>
+    <div class="meta"><span class="tag">${esc(CATS[s.cat])}</span>${s.venue?esc(s.venue)+" · ":""}${esc(runLabel(s))}${s.verify?' <span class="tag v">待核实</span>':""}</div>
+    <div class="offers">${offers}</div>
+    ${s.note?`<div class="meta">${esc(s.note)}</div>`:""}
+    <div class="btns" data-id="${esc(s.id)}">
+      <button class="btn${wanted(s.id)?" on":""}" data-do="want">${wanted(s.id)?"★ 感兴趣":"☆ 感兴趣"}</button>
+      <button class="btn seen${status==="again"||status==="archived"?" on":""}" data-do="seen">✓ ${status==="again"?"看过 · 还想再看":status==="archived"?"看过 · 已归档":"看过"}</button>
+    </div></div>`;
+}
+function renderAll(){
+  const q = F.q.trim().toLowerCase();
+  const list = D.shows.filter(showOk).filter(s => (F.showArchived || st(s.id) !== "archived") && (!q || s.name.toLowerCase().includes(q)));
+  list.sort((a,b) => wanted(b.id) - wanted(a.id));
+  const hidden = D.shows.filter(s => st(s.id)==="archived").length;
+  document.getElementById("all-body").innerHTML = list.map(card).join("") ||
+    `<div class="empty">没有符合的演出。${hidden && !F.showArchived ? `（有 ${hidden} 个已归档的被隐藏了）` : ""}</div>`;
+}
+function renderSeen(){
+  const ents = Object.entries(S.status).filter(([,v]) => v.s==="again"||v.s==="archived");
+  const running = new Set(D.shows.map(s => s.id));
+  const group = (s, title, btns) => {
+    const g = ents.filter(([,v]) => v.s===s && (F.cat==="all"||v.cat===F.cat));
+    return `<h2>${title} <small>${g.length} 个</small></h2>` + (g.map(([id,v]) => `<div class="seenrow">
+      <div><div class="name">${esc(v.name)}</div><div class="meta"><span class="tag">${esc(CATS[v.cat]||"")}</span>标记于 ${esc(v.at)}${running.has(id)?"":" · 已停演"}</div></div>
+      <div class="ask" data-id="${esc(id)}">${btns}</div></div>`).join("") || `<div class="empty">还没有。</div>`);
+  };
+  document.getElementById("seen-body").innerHTML =
+    group("again", "🔁 看过 · 还想再看", `<button class="btn small" data-do="archive">归档</button><button class="btn small" data-do="unseen">撤销看过</button>`) +
+    group("archived", "📦 看过 · 已归档", `<button class="btn small" data-do="again">还想再看</button><button class="btn small" data-do="unseen">撤销看过</button>`);
+}
+
+function render(){
+  for(const t of ["week","all","seen"]){
+    document.getElementById("v-"+t).hidden = F.tab !== t;
+    document.querySelector(`.tab[data-tab=${t}]`).setAttribute("aria-selected", F.tab===t);
+  }
+  document.getElementById("f-type").hidden = document.getElementById("f-plat").hidden = F.tab === "seen";
+  const vals = Object.values(S.status);
+  document.getElementById("n-week").textContent = vals.filter(x => x.s==="want"||x.s==="again").length || "";
+  document.getElementById("n-all").textContent = D.shows.length;
+  document.getElementById("n-seen").textContent = vals.filter(x => x.s==="again"||x.s==="archived").length || "";
+  ({week:renderWeek, all:renderAll, seen:renderSeen})[F.tab]();
+}
+
+// ---------- events ----------
+function chips(id, opts, field){
+  const el = document.getElementById(id);
+  el.insertAdjacentHTML("beforeend", Object.entries(opts).map(([k,v]) => `<button class="chip" data-k="${esc(k)}" aria-pressed="${F[field]===k}">${esc(v)}</button>`).join(""));
+  el.addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if(!b) return;
+    F[field] = b.dataset.k;
+    el.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.k===F[field]));
+    render();
+  });
+}
+document.querySelector(".tabs").addEventListener("click", e => {
+  const b = e.target.closest(".tab"); if(!b) return;
+  F.tab = b.dataset.tab; localStorage.setItem(KEY+":tab", F.tab); render();
+});
+document.getElementById("all-body").addEventListener("click", e => {
+  const b = e.target.closest("[data-do]"); if(!b) return;
+  const box = b.closest(".btns"), show = D.shows.find(s => s.id === box.dataset.id);
+  if(b.dataset.do === "want") return setStatus(show, wanted(show.id) ? null : "want");
+  if(b.dataset.do === "seen"){
+    if(st(show.id)==="again"||st(show.id)==="archived") return setStatus(show, "want");
+    box.innerHTML = `<div class="ask">看过了！接下来：<button class="btn small" data-do="archive">📦 归档</button><button class="btn small" data-do="again">🔁 还想再看</button><button class="btn small" data-do="cancel">取消</button></div>`;
+    return;
+  }
+  if(b.dataset.do === "archive") return setStatus(show, "archived");
+  if(b.dataset.do === "again") return setStatus(show, "again");
+  if(b.dataset.do === "cancel") return render();
+});
+document.getElementById("seen-body").addEventListener("click", e => {
+  const b = e.target.closest("[data-do]"); if(!b) return;
+  const id = b.closest(".ask").dataset.id, v = S.status[id];
+  const show = D.shows.find(s => s.id === id) || {id, name:v.name, cat:v.cat};
+  setStatus(show, {archive:"archived", again:"again", unseen:"want"}[b.dataset.do]);
+});
+document.getElementById("week-body").addEventListener("change", e => {
+  const k = e.target.dataset.entered; if(!k) return;
+  e.target.checked ? entered.add(k) : entered.delete(k); save(); render();
+});
+document.getElementById("onlyWant").addEventListener("change", e => { F.onlyWant = e.target.checked; render(); });
+document.getElementById("showArchived").addEventListener("change", e => { F.showArchived = e.target.checked; render(); });
+document.getElementById("q").addEventListener("input", e => { F.q = e.target.value; renderAll(); });
+
+// calendar file of the deadlines currently listed (made in the browser, nothing uploaded)
+document.getElementById("ics").addEventListener("click", () => {
+  const rows = currentRows.filter(x => !entered.has(x.key));
+  if(!rows.length) return alert("现在没有要导出的截止时间。");
+  const z = d => d.toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  const e = s => s.replace(/[\\,;]/g, m => "\\"+m);
+  const groups = {};
+  for(const x of rows) (groups[x.r.close] ||= []).push(x);
+  const L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//adhd-playground//nyc-show-deals//ZH","X-WR-CALNAME:NYC 抽签截止"];
+  for(const [close, xs] of Object.entries(groups)){
+    const end = new Date(close), start = new Date(end - 30*60000);
+    const names = [...new Set(xs.map(x => x.s.name))];
+    const title = `抽签截止：${names[0]}${names.length>1?` 等 ${names.length} 个`:""}`;
+    L.push("BEGIN:VEVENT",`UID:${z(end)}-${names.length}@nyc-show-deals`,`DTSTAMP:${z(new Date())}`,`DTSTART:${z(start)}`,`DTEND:${z(end)}`,
+      `SUMMARY:${e(title)}`,`DESCRIPTION:${e(xs.map(x => `${x.s.name}（${x.o.platform} ${x.o.price}）${x.o.url}`).join("\\n"))}`,
+      "BEGIN:VALARM","ACTION:DISPLAY","TRIGGER:-PT30M",`DESCRIPTION:${e(title)}`,"END:VALARM","END:VEVENT");
+  }
+  L.push("END:VCALENDAR");
+  const a = Object.assign(document.createElement("a"), {href: URL.createObjectURL(new Blob([L.join("\r\n")], {type:"text/calendar"})), download: "nyc-lottery-deadlines.ics"});
+  a.click();
+});
+
+document.getElementById("sub").textContent = `演出周：${dLabel(D.week_start)} – ${dLabel(D.week_end)} · 时间均为纽约时间`;
+document.getElementById("foot").textContent = `页面生成于 ${D.generated.replace("T"," ")} · 剧目规则核对于 ${D.verified_on}`;
+chips("f-cat", CATS, "cat");
+chips("f-type", TYPES, "type");
+const plats = {all:"全部"}; for(const s of D.shows) for(const o of s.offers) plats[o.platform] = o.platform;
+chips("f-plat", plats, "plat");
+render();
+setInterval(() => F.tab === "week" && render(), 60000);
+</script>
+</body>
+</html>
