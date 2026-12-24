@@ -7,6 +7,7 @@ GitHub Actions 每小时运行一次 `fetch.py`，从 [kworb.net](https://kworb.
 - **自动更新**：全球艺人榜、iTunes（各地与全球）、Spotify（日榜、周榜、月听众、热门前 10 首和《Enough》播放量）、Apple Music、Shazam、YouTube、YouTube Music、QQ音乐、酷狗、酷我、由你榜。
 - **不自动更新**：《Enough》首发时的媒体报道和歌迷截图。
 - Spotify 播放量用运行环境自带的 Chrome 打开公开网页读取，不登录，不需要账户或 token。
+- Spotify 播放量每天美东 16:10 左右读一次，没读到新数字就每小时再试；其他平台每小时读一次。
 - 每个平台单独记录时间。抓不到时，旧数据和旧时间都不动。
 
 | 文件 | 用途 |

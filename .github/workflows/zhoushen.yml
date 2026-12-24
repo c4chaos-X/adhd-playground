@@ -3,7 +3,8 @@ name: 周深数据看板 (hourly)
 on:
   schedule:
     # 每小时一次。GitHub 的定时任务常会晚几分钟到几十分钟
-    - cron: "23 * * * *"
+    # 定在 10 分，是为了赶上 Spotify 每天美东 16 点左右的更新（冬夏令时都适用）
+    - cron: "10 * * * *"
   push:
     branches: [main]
     paths:

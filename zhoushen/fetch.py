@@ -22,6 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import spotify_page
 
@@ -205,6 +206,13 @@ def best_of(points, since=None):
     """points 里的最好名次；since 之前就开始、之后仍持续的名次也算在内。"""
     vals = [r for t, r in points if r is not None and (since is None or t >= since)]
     return min(vals) if vals else None
+
+
+def spotify_slot(now):
+    """最近一次过去的美东 16:10。Spotify 每天约美东 16 点公布新的播放量。"""
+    t = now.astimezone(ZoneInfo("America/New_York"))
+    slot = t.replace(hour=16, minute=10, second=0, microsecond=0)
+    return iso(slot if t >= slot else slot - timedelta(days=1))
 
 
 def add_metric(hist, series, at, value):
@@ -456,7 +464,9 @@ class Board:
         return self._spotify_read
 
     def spotify_artist(self):
-        """热门前 10 首的累计播放。"""
+        """热门前 10 首的累计播放。每天美东 16:10 后读；读到新数字之前每小时再试。"""
+        if max(r["at"] for r in self.load("song_history.json")) >= spotify_slot(datetime.now(UTC)):
+            return None
         rows, _ = self._pages()
         if len(rows) < 10:
             raise Skip(f"歌手页只读到 {len(rows)} 首歌")
@@ -475,7 +485,9 @@ class Board:
         return at, "热门前 10 首累计播放量"
 
     def spotify_track(self):
-        """《Enough》的累计播放。"""
+        """《Enough》的累计播放。读取时间同上；手动填过当天的数字也算读到。"""
+        if self.load("enough_streams.json")[-1]["at"] >= spotify_slot(datetime.now(UTC)):
+            return None
         _, n = self._pages()
         if not n:
             raise Skip("单曲页没有读到播放量")
@@ -669,7 +681,7 @@ def main():
             if got and got[0] >= (p["as_of"] or ""):
                 p["as_of"], p["result"] = got
         board.save("platforms.json", plats)
-        line = f"{p['platform']}：" + (f"没抓到，保留旧数据（{err}）" if err else f"成功，数据截至 {p['as_of']}，{p['result']}" if got else "没有更新的数字，保留旧数据")
+        line = f"{p['platform']}：" + (f"没抓到，保留旧数据（{err}）" if err else f"成功，数据截至 {p['as_of']}，{p['result']}" if got else "这次不用更新，保留现有数据")
         lines.append(line)
         print("  " + line)
         if err:
