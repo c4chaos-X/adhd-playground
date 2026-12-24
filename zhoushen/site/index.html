@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>周深数据看板</title>
+<meta name="description" content="周深在 kworb、iTunes、Spotify、Apple Music 等平台的榜单数据，每小时自动更新。歌迷自制，非官方。">
+<meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1524" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="周深数据">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="zs">
+<header class="zs-top"><div class="zs-intro"><h1 class="zs-h1" id="top">周深数据看板</h1>
+<p class="zs-lead">《Enough》目前在 <b data-draw="no1">—</b> 个地区拿下 iTunes 单曲榜第 1，共 <b data-draw="count">—</b> 个地区上榜。</p></div>
+<div class="zs-card" id="global-rank"><a class="zs-go" href="https://kworb.net/itunes/artist/zhoushen.html" target="_blank" rel="noopener">kworb 全球艺人榜 · 打开周深页面 ↗</a><span class="zs-big">第 <span data-draw="gv" data-f="current">—</span></span><span class="zs-sub"><span data-draw="gv" data-f="points">—</span> 分</span>
+<div class="zs-spark" data-draw="gspark"></div>
+<dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-draw="gv" data-f="best7">—</span></dd><dt>历史最高</dt><dd><span data-draw="gv" data-f="best">—</span></dd></dl>
+<span class="zs-ts" data-draw="ts" data-p="global_rank">—</span></div></header>
+<div class="zs-tabs" role="tablist" aria-label="平台"><button type="button" class="zs-tab" role="tab" id="tab-brief" aria-controls="brief" aria-selected="true" tabindex="0" data-tab="brief">简报</button><button type="button" class="zs-tab" role="tab" id="tab-rank" aria-controls="rank" aria-selected="false" tabindex="-1" data-tab="rank">全球排名</button><button type="button" class="zs-tab" role="tab" id="tab-itunes" aria-controls="itunes" aria-selected="false" tabindex="-1" data-tab="itunes">iTunes</button><button type="button" class="zs-tab" role="tab" id="tab-spotify" aria-controls="spotify" aria-selected="false" tabindex="-1" data-tab="spotify">Spotify</button><button type="button" class="zs-tab" role="tab" id="tab-apple" aria-controls="apple" aria-selected="false" tabindex="-1" data-tab="apple">Apple Music</button><button type="button" class="zs-tab" role="tab" id="tab-youtube" aria-controls="youtube" aria-selected="false" tabindex="-1" data-tab="youtube">YouTube</button><button type="button" class="zs-tab" role="tab" id="tab-tme" aria-controls="tme" aria-selected="false" tabindex="-1" data-tab="tme">国内 TME</button></div>
+<section class="zs-pane" id="brief" role="tabpanel" aria-labelledby="tab-brief">
+<section class="zs-kpis" aria-label="总量"><div class="zs-card" id="kpi-spotify_listeners"><span class="zs-lab">Spotify 月听众</span><span class="zs-big"><span data-draw="kv" data-s="spotify_listeners" data-f="current">—</span></span>
+<div class="zs-spark" data-draw="kspark" data-s="spotify_listeners"></div>
+<dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-draw="kv" data-s="spotify_listeners" data-f="high7">—</span></dd><dt>近 7 天最低</dt><dd><span data-draw="kv" data-s="spotify_listeners" data-f="low7">—</span></dd><dt>历史最高</dt><dd><span data-draw="kv" data-s="spotify_listeners" data-f="best">—</span></dd></dl>
+<span class="zs-sub" data-draw="kv" data-s="spotify_listeners" data-f="note">—</span><span class="zs-ts" data-draw="ts" data-p="spotify_listeners">—</span></div><div class="zs-card" id="kpi-ytm_audience"><span class="zs-lab">YouTube Music 月听众</span><span class="zs-big"><span data-draw="kv" data-s="ytm_audience" data-f="current">—</span></span>
+<div class="zs-spark" data-draw="kspark" data-s="ytm_audience"></div>
+<dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-draw="kv" data-s="ytm_audience" data-f="high7">—</span></dd><dt>近 7 天最低</dt><dd><span data-draw="kv" data-s="ytm_audience" data-f="low7">—</span></dd><dt>历史最高</dt><dd><span data-draw="kv" data-s="ytm_audience" data-f="best">—</span></dd></dl>
+<span class="zs-sub" data-draw="kv" data-s="ytm_audience" data-f="note">—</span><span class="zs-ts" data-draw="ts" data-p="ytmusic">—</span></div><div class="zs-card" id="kpi-yt_subs"><span class="zs-lab">YouTube 订阅</span><span class="zs-big"><span data-draw="kv" data-s="yt_subs" data-f="current">—</span></span>
+<div class="zs-spark" data-draw="kspark" data-s="yt_subs"></div>
+<dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-draw="kv" data-s="yt_subs" data-f="high7">—</span></dd><dt>近 7 天最低</dt><dd><span data-draw="kv" data-s="yt_subs" data-f="low7">—</span></dd><dt>历史最高</dt><dd><span data-draw="kv" data-s="yt_subs" data-f="best">—</span></dd></dl>
+<span class="zs-sub" data-draw="kv" data-s="yt_subs" data-f="note">—</span><span class="zs-ts" data-draw="ts" data-p="youtube">—</span></div></section>
+<section id="enough-brief"><h2 class="zs-h2">《Enough》iTunes 当前名次</h2><span class="zs-ts" data-draw="ts" data-p="itunes">—</span>
+<p class="zs-lead" style="margin-top:8px">全球 iTunes 单曲榜：第 <b><span data-draw="wv" data-f="rank">—</span></b>（<span data-draw="wv" data-f="points">—</span> 分）</p>
+<div class="zs-chips" data-draw="chips"></div>
+<p class="zs-note">走势和历史最高在 iTunes 标签里，国内三个平台在“国内 TME”标签里。</p></section>
+<section id="freshness"><h2 class="zs-h2">各平台现状与更新时间</h2>
+<div class="zs-wrap"><table class="zs-t"><thead><tr><th>平台</th><th>数据截至</th><th>现在的情况</th><th>时间依据</th></tr></thead><tbody data-draw="plat"></tbody></table></div></section>
+<p class="zs-note" data-draw="checked"></p>
+<section id="how-to-read"><h2 class="zs-h2">怎么看这个看板</h2><p class="zs-note">每项都看三个数：当前、近 7 天、历史最高。看板从 12/22 开始记录，除非另有注明，“历史最高”只算这之后的数据。时间先写美东，再写北京；橙色表示已超过正常更新周期。来自 kworb 的数据大约每小时自动读一次；抓不到时保留上一次的数据和时间。标着“不自动更新”的平台 kworb 没有收录，停在最后一次记录。</p></section>
+<p class="zs-note">尚未收录：网易云音乐、微博、抖音、小红书、Instagram、Billboard。</p>
+</section>
+<section class="zs-pane" id="rank" role="tabpanel" aria-labelledby="tab-rank" hidden>
+<section id="rank-lists">
+<div class="zs-row"><label class="zs-lab" for="rank-pick">看哪一次的名单</label><select class="zs-btn" id="rank-pick" data-draw="pick"></select>
+<button type="button" class="zs-btn" data-export="list">导出名单</button><button type="button" class="zs-btn" data-export="log">导出全部排名记录</button><span class="zs-sub" id="export-fail" hidden>没有导出成功，请换用手机浏览器打开网页再试。</span></div>
+<div class="zs-card zs-shot" id="rank-shot"><h2 class="zs-h2">kworb 全球艺人榜</h2><span class="zs-ts" data-draw="shotts">—</span>
+<table class="zs-t"><thead><tr><th class="zs-n">名次</th><th>艺人</th><th class="zs-n">分数</th><th class="zs-n">比周深</th></tr></thead><tbody data-draw="shot"></tbody></table></div>
+<p class="zs-note">卡片里是前 10 名、周深和他前后各 5 名。“导出名单”更全：前 20 名和他前后各 10 名。</p></section>
+<section id="rank-trend"><h2 class="zs-h2">周深在 kworb 全球艺人榜的走势</h2><span class="zs-ts" data-draw="ts" data-p="global_rank">—</span>
+<p class="zs-lead" style="margin-top:8px">现在第 <b data-draw="rs" data-f="current">—</b>，<b data-draw="rs" data-f="points">—</b> 分。最近 24 小时从第 <b data-draw="rs" data-f="day_from">—</b> 到第 <b data-draw="rs" data-f="current">—</b>；记录以来最高第 <b data-draw="rs" data-f="best">—</b>，最低第 <b data-draw="rs" data-f="worst">—</b>。再多 <b data-draw="rs" data-f="need">—</b> 分就能追上前面分数更高的第 <b data-draw="rs" data-f="next_pos">—</b> 名。</p>
+<div class="zs-row"><button type="button" class="zs-btn" data-range="1" aria-pressed="true">24 小时</button><button type="button" class="zs-btn" data-range="7" aria-pressed="false">7 天</button><button type="button" class="zs-btn" data-range="0" aria-pressed="false">全部</button></div>
+<div class="zs-two"><div><h3 class="zs-h3">排名</h3><div class="zs-spark" data-draw="rkc"></div></div><div><h3 class="zs-h3">分数</h3><div class="zs-spark" data-draw="ptc"></div></div></div>
+<p class="zs-note">排名图里线越高名次越好。记录从 12/22 开始。</p></section>
+<section id="rank-log"><h2 class="zs-h2">全部排名记录</h2>
+<div class="zs-wrap"><table class="zs-t"><thead><tr><th>时间（美东）</th><th class="zs-n">排名</th><th class="zs-n">比上一次</th><th class="zs-n">分数</th><th>来源</th></tr></thead><tbody data-draw="rlog"></tbody></table></div>
+<p class="zs-note" data-draw="rlogn"></p></section>
+</section>
+<section class="zs-pane" id="itunes" role="tabpanel" aria-labelledby="tab-itunes" hidden>
+<section id="ww"><h2 class="zs-h2">《Enough》全球 iTunes 单曲榜</h2><span class="zs-ts" data-draw="wwts">—</span>
+<div class="zs-two" style="margin-top:12px"><div class="zs-card" id="ww-card"><span class="zs-lab">当前名次</span><span class="zs-big">第 <span data-draw="wv" data-f="rank">—</span></span><span class="zs-sub"><span data-draw="wv" data-f="points">—</span> 分 · 上榜第 <span data-draw="wv" data-f="days">—</span> 天</span>
+<div class="zs-spark" data-draw="wwc"></div>
+<dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-draw="wv" data-f="best7">—</span></dd><dt>历史最高</dt><dd><span data-draw="wv" data-f="best">—</span></dd></dl></div>
+<div class="zs-card zs-shot" id="ww-shot"><h3 class="zs-h3">前后各 5 首</h3><table class="zs-t"><thead><tr><th class="zs-n">名次</th><th>歌曲</th><th class="zs-n">分数</th></tr></thead><tbody data-draw="wwn"></tbody></table></div></div>
+<p class="zs-note">这个榜由 kworb 把各国 iTunes 名次折算成分数，每天出一期，和右上角的艺人榜是两个不同的榜。12/21 那期前 200 名里还没有《Enough》。</p></section>
+<section id="enough"><h2 class="zs-h2">《Enough》iTunes 名次走势</h2><span class="zs-ts" data-draw="ts" data-p="itunes">—</span>
+<div class="zs-tiles" data-draw="tiles"></div>
+<p class="zs-note">线越高名次越好，图最多显示最近 7 天。</p></section>
+<section id="other"><h2 class="zs-h2">其他歌曲的 iTunes 名次</h2><span class="zs-ts" data-draw="ts" data-p="itunes">—</span>
+<div class="zs-wrap"><table class="zs-t"><thead><tr><th>歌曲</th><th>地区</th><th class=zs-n>当前</th><th class=zs-n>近 7 天最高</th><th class=zs-n>历史最高</th></tr></thead><tbody data-draw="others"></tbody></table></div></section>
+</section>
+<section class="zs-pane" id="spotify" role="tabpanel" aria-labelledby="tab-spotify" hidden>
+<div class="zs-kpis"><div class="zs-card" id="enough-card"><a class="zs-go" href="https://open.spotify.com/track/6KWyejfVmbjzbH6EeR9AcM" target="_blank" rel="noopener">Spotify 单曲页 ↗</a><span class="zs-lab">新歌《Enough》累计播放</span><span class="zs-big"><span data-draw="es" data-f="streams">—</span></span>
+<span class="zs-sub"><span data-draw="es" data-f="day">—</span> 当天新增 <span data-draw="es" data-f="gain">—</span></span>
+<div class="zs-spark" data-draw="esc"></div>
+<span class="zs-ts" data-draw="ests">—</span></div>
+<div class="zs-card" id="kpi2-spotify_listeners"><span class="zs-lab">Spotify 月听众</span><span class="zs-big"><span data-draw="kv" data-s="spotify_listeners" data-f="current">—</span></span>
+<div class="zs-spark" data-draw="kspark" data-s="spotify_listeners"></div>
+<dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-draw="kv" data-s="spotify_listeners" data-f="high7">—</span></dd><dt>近 7 天最低</dt><dd><span data-draw="kv" data-s="spotify_listeners" data-f="low7">—</span></dd><dt>历史最高</dt><dd><span data-draw="kv" data-s="spotify_listeners" data-f="best">—</span></dd></dl>
+<span class="zs-sub" data-draw="kv" data-s="spotify_listeners" data-f="note">—</span><span class="zs-ts" data-draw="ts" data-p="spotify_listeners">—</span></div></div>
+<section id="enough-streams"><h2 class="zs-h2">《Enough》每天播放明细</h2>
+<div class="zs-wrap"><table class="zs-t"><thead><tr><th>日期</th><th class="zs-n">当天新增</th><th class="zs-n">累计播放</th><th>来源</th></tr></thead><tbody data-draw="esl"></tbody></table></div>
+<p class="zs-note">上面的图里，柱子总高是到那天为止的总播放量，顶上那段是当天新增。Spotify 只公开累计播放；当天新增是两次累计相减，中间漏掉的日子会算进下一次的新增里。这部分暂时不自动更新，等 kworb 更新周深的单曲播放页后会自动接上。12/21 的累计来自第三方网站 MyStreamCount，只含上线后的几个小时。</p></section>
+<section id="spotify-charts"><h2 class="zs-h2">Spotify 榜单</h2><span class="zs-ts" data-draw="ts" data-p="spotify_daily">—</span>
+<p class="zs-lead" data-draw="spsum">—</p>
+<div class="zs-wrap"><table class="zs-t"><thead><tr><th>地区</th><th>日榜</th><th>周榜</th><th>近 7 天最高</th><th>历史最高</th></tr></thead><tbody data-draw="spc"></tbody></table></div>
+<p class="zs-note">这里只统计各地前 200 名。台湾的历史最高来自 kworb 的周深榜单历史页。</p></section>
+<section id="spotify-top"><h2 class="zs-h2">Spotify 热门前 10 首</h2><span class="zs-ts" data-draw="ts" data-p="spotify_artist">—</span>
+<div class="zs-wrap"><table class="zs-t"><thead><tr><th class=zs-n>#</th><th>歌曲</th><th class=zs-n>累计播放</th><th class=zs-n>近 7 天新增</th><th class=zs-n>10/28 以来日均</th></tr></thead><tbody data-draw="songs"></tbody></table></div>
+<p class="zs-note">顺序是 Spotify 自己排的热门顺序，不是按播放量。近 7 天新增要记录满 7 天才有。</p></section>
+</section>
+<section class="zs-pane" id="apple" role="tabpanel" aria-labelledby="tab-apple" hidden>
+<section id="apple-charts"><h2 class="zs-h2">Apple Music 歌曲榜</h2><span class="zs-ts" data-draw="ts" data-p="apple">—</span>
+<p class="zs-lead" data-draw="apsum">—</p><div class="zs-wrap"><table class="zs-t"><thead><tr><th>地区</th><th>当前</th><th class="zs-n">近 7 天最高</th><th class="zs-n">历史最高</th><th>榜单时间（美东）</th></tr></thead><tbody data-draw="apl"></tbody></table></div>
+<p class="zs-note">只统计 kworb 收录的各地前 200 名。</p></section>
+<section id="shazam-charts"><h2 class="zs-h2">Shazam 榜</h2><span class="zs-ts" data-draw="ts" data-p="shazam">—</span><div class="zs-wrap"><table class="zs-t"><thead><tr><th>地区</th><th>当前</th><th class="zs-n">近 7 天最高</th><th class="zs-n">历史最高</th><th>榜单时间（美东）</th></tr></thead><tbody data-draw="shz"></tbody></table></div>
+<p class="zs-note">Shazam 是 Apple 旗下的听歌识曲，所以放在这一页。</p></section>
+</section>
+<section class="zs-pane" id="youtube" role="tabpanel" aria-labelledby="tab-youtube" hidden>
+<div class="zs-kpis"><div class="zs-card" id="kpi2-ytm_audience"><span class="zs-lab">YouTube Music 月听众</span><span class="zs-big"><span data-draw="kv" data-s="ytm_audience" data-f="current">—</span></span>
+<div class="zs-spark" data-draw="kspark" data-s="ytm_audience"></div>
+<dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-draw="kv" data-s="ytm_audience" data-f="high7">—</span></dd><dt>近 7 天最低</dt><dd><span data-draw="kv" data-s="ytm_audience" data-f="low7">—</span></dd><dt>历史最高</dt><dd><span data-draw="kv" data-s="ytm_audience" data-f="best">—</span></dd></dl>
+<span class="zs-sub" data-draw="kv" data-s="ytm_audience" data-f="note">—</span><span class="zs-ts" data-draw="ts" data-p="ytmusic">—</span></div><div class="zs-card" id="kpi2-yt_subs"><span class="zs-lab">YouTube 订阅</span><span class="zs-big"><span data-draw="kv" data-s="yt_subs" data-f="current">—</span></span>
+<div class="zs-spark" data-draw="kspark" data-s="yt_subs"></div>
+<dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-draw="kv" data-s="yt_subs" data-f="high7">—</span></dd><dt>近 7 天最低</dt><dd><span data-draw="kv" data-s="yt_subs" data-f="low7">—</span></dd><dt>历史最高</dt><dd><span data-draw="kv" data-s="yt_subs" data-f="best">—</span></dd></dl>
+<span class="zs-sub" data-draw="kv" data-s="yt_subs" data-f="note">—</span><span class="zs-ts" data-draw="ts" data-p="youtube">—</span></div></div>
+<section id="yt-videos"><h2 class="zs-h2">YouTube 视频播放</h2><span class="zs-ts" data-draw="ts" data-p="youtube">—</span>
+<div class="zs-wrap"><table class="zs-t"><thead><tr><th>视频</th><th class=zs-n>播放量</th><th>读取时间（美东）</th></tr></thead><tbody data-draw="vids"></tbody></table></div>
+<p class="zs-note">播放量是页面显示的约数。官方频道只列近期播放较高的几支，不是全部视频。</p></section>
+</section>
+<section class="zs-pane" id="tme" role="tabpanel" aria-labelledby="tab-tme" hidden>
+<p class="zs-lead">《Enough》的成绩来自媒体和歌迷截图，没能在平台上直接核对，引用前请再确认；“官网榜单”是从平台网页直接读到的。</p>
+<section id="tme-qq"><h2 class="zs-h2">QQ音乐</h2><span class="zs-ts" data-draw="ts" data-p="qq">—</span><div class="zs-wrap"><table class="zs-t"><thead><tr><th>《Enough》榜单</th><th>成绩</th><th>截至（北京）</th><th>来源</th></tr></thead><tbody data-draw="dqq"></tbody></table></div><div class="zs-wrap"><table class="zs-t"><thead><tr><th>官网榜单</th><th>歌曲</th><th class="zs-n">当前</th><th class="zs-n">近 7 天最高</th><th class="zs-n">历史最高</th><th>榜单日期</th></tr></thead><tbody data-draw="oqq"></tbody></table></div>
+<p class="zs-note">没登录时，官网每个榜只显示前 20 名，所以 20 名以后的歌这里看不到。网页版新歌榜前 20 名里还没有《Enough》。</p></section>
+<section id="tme-kugou"><h2 class="zs-h2">酷狗音乐</h2><span class="zs-ts" data-draw="ts" data-p="kugou">—</span><div class="zs-wrap"><table class="zs-t"><thead><tr><th>《Enough》榜单</th><th>成绩</th><th>截至（北京）</th><th>来源</th></tr></thead><tbody data-draw="dkg"></tbody></table></div><div class="zs-wrap"><table class="zs-t"><thead><tr><th>官网榜单</th><th>歌曲</th><th class="zs-n">当前</th><th class="zs-n">近 7 天最高</th><th class="zs-n">历史最高</th><th>榜单日期</th></tr></thead><tbody data-draw="okg"></tbody></table></div>
+<p class="zs-note">每个榜查前 110 名左右。</p></section>
+<section id="tme-kuwo"><h2 class="zs-h2">酷我音乐</h2><span class="zs-ts" data-draw="ts" data-p="kuwo">—</span><div class="zs-wrap"><table class="zs-t"><thead><tr><th>官网榜单</th><th>歌曲</th><th class="zs-n">当前</th><th class="zs-n">近 7 天最高</th><th class="zs-n">历史最高</th><th>榜单日期</th></tr></thead><tbody data-draw="okw"></tbody></table></div>
+<p class="zs-note">《Enough》已在酷我上线，但官网榜单页目前报错，也还没找到可靠的榜单数据，先留好位置。</p></section>
+<section id="tme-uni"><h2 class="zs-h2">腾讯音乐由你榜</h2><span class="zs-ts" data-draw="ts" data-p="tme">—</span><div class="zs-wrap"><table class="zs-t"><thead><tr><th>《Enough》榜单</th><th>成绩</th><th>截至（北京）</th><th>来源</th></tr></thead><tbody data-draw="dun"></tbody></table></div></section>
+</section>
+</div>
+<noscript>这个页面需要打开 JavaScript 才能显示数据。</noscript>
+<script src="d3.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

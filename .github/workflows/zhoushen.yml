@@ -1,0 +1,88 @@
+name: 周深数据看板 (hourly)
+
+on:
+  schedule:
+    # 每小时一次。GitHub 的定时任务常会晚几分钟到几十分钟
+    - cron: "23 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - "zhoushen/**"
+      - ".github/workflows/zhoushen.yml"
+  # nyc-show-deals 发布时会覆盖整个网站，所以它一完成就马上把周深页面补回去
+  workflow_run:
+    workflows: ["NYC show deals (weekly)"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zhoushen
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: 从 kworb 抓数据
+        run: python3 zhoushen/fetch.py
+      - name: 同步仓库里其他项目的已发布网页
+        id: others
+        continue-on-error: true
+        run: bash zhoushen/keep_other_pages.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: 保存数据
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add zhoushen
+          git diff --cached --quiet && exit 0
+          git commit -m "zhoushen: 更新数据"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: 其他项目的网页没同步好就不发布
+        if: steps.others.outcome == 'failure'
+        run: |
+          echo "::error::没有拿到其他项目的最新网页。为避免覆盖它们，这次不发布，网站保持原样，下个小时再试。"
+          exit 1
+      - name: 组装整个网站
+        run: |
+          mkdir _site
+          cp -R zhoushen/other-pages/site/. _site/
+          rm -rf _site/zhoushen
+          cp -R zhoushen/site _site/zhoushen
+          test -s _site/index.html && test -s _site/nyc-show-deals/index.html && test -s _site/zhoushen/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    # 和 nyc-show-deals 排同一条队，不会同时发布，也不会打断它
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}zhoushen/
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
