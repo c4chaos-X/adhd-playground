@@ -1,4 +1,4 @@
-"""每小时从 kworb.net 读取周深的榜单数据，写进 site/data/。
+"""每小时从 kworb.net 和各平台的公开网页读取周深的榜单数据，写进 site/data/。
 
 规则：
 - 每个平台单独抓、单独记时间。某个平台抓不到或页面不对，就完全保留它的旧数据和
@@ -16,11 +16,14 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+
+import spotify_page
 
 BASE = "https://kworb.net/"
 UA = "Mozilla/5.0 (compatible; hourly-chart-reader/1.0)"
@@ -48,6 +51,18 @@ CODE = {v: k for k, v in REGION.items() if k != "ww"}
 SPOTIFY_REGIONS = ["global", "hk", "tw", "sg", "my", "vn", "id", "th", "au", "nz", "ca", "us"]
 
 
+# 国内榜单：榜名和它在平台网址里的编号。榜名要和 tme_history.json 里已有的一致
+QQ_CHARTS = {"飙升榜": 62, "热歌榜": 26, "新歌榜": 27, "流行指数榜": 4, "听歌识曲榜": 67, "内地榜": 5,
+             "香港地区榜": 59, "台湾地区榜": 61, "影视金曲榜": 29, "综艺新歌榜": 64, "国风热歌榜": 65,
+             "K歌金曲榜": 36, "抖音热歌榜": 60, "动漫音乐榜": 72}
+KUGOU_CHARTS = {"酷狗飙升榜": 6666, "酷狗TOP500": 8888, "内地榜": 31308, "香港地区榜": 31313, "台湾地区榜": 54848,
+                "短视频热歌榜": 52144, "ACG新歌榜": 33162, "综艺新歌榜": 46910, "影视金曲榜": 33163,
+                "80后热歌榜": 49225, "90后热歌榜": 49223, "00后热歌榜": 49224}
+KUWO_CHARTS = {"飙升榜": 93, "热歌榜": 16, "新歌榜": 17, "流行趋势榜": 187, "畅销榜": 145, "短视频热歌榜": 158,
+               "古风音乐榜": 278, "热评榜": 284}
+KUGOU_PAGES = 5  # 每页 22 首，查前 110 名
+
+
 class Skip(Exception):
     """这次没有拿到可用的数据：保留旧数据和旧时间。"""
 
@@ -55,14 +70,14 @@ class Skip(Exception):
 # ---------- 读取与解析 ----------
 
 def get(path):
-    """返回 (网页文字, 文件更新时间)。失败重试两次。"""
+    """返回 (网页文字, 文件更新时间)。path 是 kworb 的路径或完整网址。失败重试两次。"""
     err = None
     for i in range(3):
         if i:
             time.sleep(4 * i)
         try:
-            req = urllib.request.Request(BASE + path, headers={
-                "User-Agent": UA, "Accept-Encoding": "gzip", "Cache-Control": "no-cache"})
+            req = urllib.request.Request(path if "://" in path else BASE + path, headers={
+                "User-Agent": UA, "Accept-Language": "en-US,en", "Accept-Encoding": "gzip", "Cache-Control": "no-cache"})
             with urllib.request.urlopen(req, timeout=45) as r:
                 raw = r.read()
                 if r.headers.get("Content-Encoding") == "gzip":
@@ -190,6 +205,60 @@ def best_of(points, since=None):
     """points 里的最好名次；since 之前就开始、之后仍持续的名次也算在内。"""
     vals = [r for t, r in points if r is not None and (since is None or t >= since)]
     return min(vals) if vals else None
+
+
+def add_metric(hist, series, at, value):
+    """数值没变时只把最后一次的时间往后移，不重复堆记录。"""
+    mine = [r for r in hist if r["series"] == series]
+    if mine and at <= mine[-1]["at"]:
+        return
+    if len(mine) >= 2 and mine[-1]["value"] == value == mine[-2]["value"]:
+        mine[-1]["at"] = at
+    else:
+        hist.append({"series": series, "at": at, "value": value})
+
+
+def amount(s):
+    """'6.31M'、'221 thousand'、'34,275' → 整数"""
+    m = re.match(r"([\d.,]+)\s*(K|M|B|thousand|million|billion)?", s)
+    unit = {"K": 1e3, "t": 1e3, "M": 1e6, "m": 1e6, "B": 1e9, "b": 1e9}
+    return round(float(m.group(1).replace(",", "")) * (unit[m.group(2)[0]] if m.group(2) else 1))
+
+
+def by_me(artists):
+    """歌手栏里有没有周深本人（“周深的小圈”之类的不算）。"""
+    return "周深" in [re.sub(r"\s*[(（].*", "", a).strip() for a in re.split(r"[、,，/&;；]", artists)]
+
+
+def plain(song):
+    """去掉“（与某某）”这类附注，用来认出同一首歌。"""
+    return re.sub(r"（[^）]*）$", "", song).strip()
+
+
+def json_in(page, mark):
+    """取出网页里 mark 后面的那段 JSON。"""
+    m = re.search(mark + r"\s*=\s*(?=\{)", page)
+    if not m:
+        raise Skip("网页里没有数据")
+    return json.JSONDecoder().raw_decode(re.sub(r":undefined\b", ":null", page[m.end():]))[0]
+
+
+def video_views(node, vid):
+    """在 YouTube 页面数据里找某个视频的播放量；同时有精确数和约数时取精确数。"""
+    found = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            if vid in (o.get("videoId"), o.get("contentId")):
+                found.extend(re.findall(r'"([\d.,]+ ?(?:K|M|B|thousand|million|billion)?) views"', json.dumps(o)))
+            for x in o.values():
+                walk(x)
+        elif isinstance(o, list):
+            for x in o:
+                walk(x)
+    walk(node)
+    exact = [x for x in found if re.fullmatch(r"[\d,]+ ?", x)]
+    return amount((exact or found)[0]) if found else None
 
 
 def missing(bad):
@@ -375,37 +444,201 @@ class Board:
     def shazam(self):
         return self._other("Shazam", "shazam")
 
+    # ---------- Spotify 公开网页（不登录） ----------
+
+    def _pages(self):
+        if not hasattr(self, "_spotify_read"):
+            self._spotify_read = [], None
+            try:
+                self._spotify_read = spotify_page.read_all()
+            except Exception as e:
+                print("    Chrome：", e)
+        return self._spotify_read
+
     def spotify_artist(self):
-        """kworb 的单曲累计播放。kworb 很久才更新一次这页，只有它更新了才记。"""
-        page, _ = get(f"spotify/artist/{SPOTIFY_ID}_songs.html")
-        m = re.search(r"Last updated: (\d{4})/(\d\d)/(\d\d)", page)
-        if not m:
-            raise Skip("页面上没有更新日期")
-        date = "-".join(m.groups())
-        at = date + "T23:59:00Z"
-        old = next(p for p in self.load("platforms.json") if p["id"] == "spotify_artist")
-        if at <= old["as_of"]:
-            return None  # kworb 没有比现有记录更新的数字
-        songs = {c[0].lstrip("* "): num(c[1]) for c in table(page) if len(c) >= 3 and num(c[1])}
-        hist, hit = self.load("song_history.json"), 0
-        for top in self.load("spotify_top.json"):
-            n = next((v for k, v in songs.items() if k == top["song"] or k.startswith(top["song"] + " (")), None)
-            if n:
-                hist.append({"song": top["song"], "at": at, "streams": n})
-                hit += 1
-        if not hit:
-            raise Skip("没有找到热门歌曲")
+        """热门前 10 首的累计播放。"""
+        rows, _ = self._pages()
+        if len(rows) < 10:
+            raise Skip(f"歌手页只读到 {len(rows)} 首歌")
+        at = iso(datetime.now(UTC))
+        hist = self.load("song_history.json")
+        last = {r["song"]: r["streams"] for r in hist}
+        names = sorted(last, key=len, reverse=True)
+        top = []
+        for i, (title, n) in enumerate(rows[:10], 1):
+            song = next((k for k in names if title == k or title.startswith((k + " (", k + " - "))), title)
+            top.append({"position": i, "song": song})
+            if n > last.get(song, 0):  # 累计播放只增不减；没变就不重复记
+                hist.append({"song": song, "at": at, "streams": n})
         self.save("song_history.json", hist)
-        log = self.load("enough_streams.json")
-        n = next((v for k, v in songs.items() if k == "Enough"), None)
-        if n and n > log[-1]["streams"] and at > log[-1]["at"]:
-            log.append({"id": date.replace("-", "") + "T2359Z", "at": at, "day": date, "song": "Enough", "source": "kworb", "streams": n})
+        self.save("spotify_top.json", top)
+        return at, "热门前 10 首累计播放量"
+
+    def spotify_track(self):
+        """《Enough》的累计播放。"""
+        _, n = self._pages()
+        if not n:
+            raise Skip("单曲页没有读到播放量")
+        log, now = self.load("enough_streams.json"), datetime.now(UTC)
+        last = log[-1]
+        if n < last["streams"]:
+            raise Skip(f"读到 {n:,}，比之前的 {last['streams']:,} 还少")
+        if n > last["streams"]:
+            # Spotify 约在 UTC 18 点后公布前一天的数；提早公布时顺延，避免两条记录算成同一天
+            day_of = lambda r: r.get("day") or (datetime.fromtimestamp(ts(r["at"]), UTC) - timedelta(hours=42)).date().isoformat()
+            day = (now - timedelta(hours=42)).date().isoformat()
+            if day <= day_of(last):
+                day = day_of(last)
+                if now.timestamp() - ts(last["at"]) > 12 * 3600:
+                    day = (datetime.fromisoformat(day) + timedelta(days=1)).date().isoformat()
+                else:
+                    log.pop()  # 同一天内又变了，用新的数字代替
+            log.append({"id": now.strftime("%Y%m%dT%H%MZ"), "at": iso(now), "day": day, "song": "Enough",
+                        "source": "Spotify 单曲页", "streams": n})
             self.save("enough_streams.json", log)
-        return at, "热门前 10 首累计播放量（kworb）"
+        return iso(now), f"《Enough》累计播放 {n:,}"
+
+    # ---------- YouTube ----------
+
+    def youtube(self):
+        page, _ = get("https://www.youtube.com/@ZhouShenOfficial/videos")
+        m = re.search(r'"accessibilityLabel":"([\d.,]+ ?\w*) subscribers', page)
+        if not m:
+            raise Skip("频道页没有订阅数")
+        subs, channel = amount(m.group(1)), json_in(page, "ytInitialData")
+        at, bad = iso(datetime.now(UTC)), 0
+        videos = self.load("videos.json")
+        for v in videos:
+            vid = v["url"].split("v=")[1]
+            try:  # 搜索结果里有精确播放量；搜不到再用频道页的约数
+                found = video_views(json_in(get("https://www.youtube.com/results?search_query=" + urllib.parse.quote(f'"{vid}"'))[0], "ytInitialData"), vid)
+            except Skip:
+                found = None
+            views = found or video_views(channel, vid)
+            if not views:
+                bad += 1
+                print("    没读到：", v["title"])
+                continue
+            # 约数可能比已有的精确数小一点，不倒退
+            v.update(views=max(views, v["views"]), as_of=at)
+        self.save("videos.json", videos)
+        hist = self.load("metrics.json")
+        add_metric(hist, "yt_subs", at, subs)
+        self.save("metrics.json", hist)
+        return at, f"订阅约 {subs:,}；{len(videos) - bad} 支视频的播放量" + (f"；{bad} 支没读到，仍是旧数字" if bad else "")
+
+    def ytmusic(self):
+        page, _ = get("https://music.youtube.com/channel/UC3xSH5DJZ0or5Tie0q0NFig")
+        m = re.search(r"([\d.,]+[KMB]?) monthly audience", page)
+        if not m:
+            raise Skip("页面上没有月听众")
+        value, at = amount(m.group(1)), iso(datetime.now(UTC))
+        hist = self.load("metrics.json")
+        add_metric(hist, "ytm_audience", at, value)
+        self.save("metrics.json", hist)
+        return at, f"月听众约 {value:,}"
+
+    # ---------- 国内平台 ----------
+
+    def _record(self, platform, charts, bad):
+        """charts：{榜名: (榜单日期, 查到第几名, {歌名: (名次, 分数或 None)})}"""
+        hist, now = self.load("tme_history.json"), iso(datetime.now(UTC))
+        known = {plain(r["song"]): r["song"] for r in hist}
+        for chart, (date, depth, songs) in charts.items():
+            runs = {}
+            for r in hist:
+                if r["platform"] == platform and r["chart"] == chart:
+                    runs.setdefault(r["song"], []).append(r)
+            songs = {known.get(plain(k), k): v for k, v in songs.items()}
+            for song in dict.fromkeys([*runs, *songs]):
+                run = runs.get(song, [])
+                rank, score = songs.get(song, (None, None))
+                if run and date < run[-1]["chart_date"]:
+                    continue  # 读到的是更早的一期
+                new = {"platform": platform, "chart": chart, "song": song, "rank": rank, "chart_date": date, "at": now, "top": depth}
+                if score is not None:
+                    new["score"] = score
+                if run and run[-1]["rank"] == rank and (rank is None or date == run[-1]["chart_date"]
+                                                        or (len(run) >= 2 and run[-2]["rank"] == rank)):
+                    keep = run[-1]["at"] if rank is None else now  # 没上榜的不更新时间，满 7 天后网页就不再列出
+                    run[-1].update(new, at=keep)
+                else:
+                    hist.append(new)
+        self.save("tme_history.json", hist)
+        dates = [c[0] for c in charts.values()]
+        mine = [f"{k}第 {v[2]['Enough'][0]}" for k, v in sorted(charts.items(), key=lambda c: c[1][2].get("Enough", (999,))[0]) if "Enough" in v[2]]
+        total = sum(len(v[2]) for v in charts.values())
+        text_ = f"《Enough》{'、'.join(mine)}" if mine else "《Enough》不在查到的名次内"
+        return max(set(dates), key=dates.count), f"{text_}；周深的歌共 {total} 个上榜名次" + missing(bad)
+
+    def qq(self):
+        def one(name, n):
+            d = json_in(get(f"https://y.qq.com/n/ryqq/toplist/{n}")[0], "__INITIAL_DATA__")["data"]
+            rows = d.get("song") or []
+            if len(rows) < 10 or not re.fullmatch(r"\d{4}-\d\d-\d\d", d.get("updateTime") or ""):
+                raise Skip("榜单不完整")
+            if d["title"] != name:
+                raise Skip(f"编号对应的榜变成了“{d['title']}”")
+            songs = {}
+            for x in rows:
+                if by_me(x["singerName"]):
+                    songs.setdefault(x["title"], (x["rank"], None))
+            return d["updateTime"], len(rows), songs
+        return self._record("QQ音乐", *many([(k, lambda k=k, n=n: one(k, n)) for k, n in QQ_CHARTS.items()], "QQ音乐榜单"))
+
+    def kugou(self):
+        def one(n):
+            songs, depth, first = {}, 0, None
+            for p in range(1, KUGOU_PAGES + 1):
+                page, _ = get(f"https://www.kugou.com/yy/rank/home/{p}-{n}.html")
+                rows = re.findall(r'<li[^>]*title="([^"]+)"[^>]*data-index="\d+"', page)
+                date = re.search(r"(\d{4}-\d\d-\d\d) 更新", page)
+                if p == 1 and (not date or len(rows) < 10):
+                    raise Skip("榜单不完整")
+                if not rows:
+                    break  # 榜比较短，已经到底
+                first = first or date.group(1)
+                if not date or date.group(1) != first:
+                    raise Skip("读到一半换了新一期，下次再读")
+                for x in rows:
+                    depth += 1
+                    artist, _, title = html.unescape(x).partition(" - ")
+                    if by_me(artist):
+                        songs.setdefault(title.strip(), (depth, None))
+            return first, depth, songs
+        return self._record("酷狗音乐", *many([(k, lambda n=n: one(n)) for k, n in KUGOU_CHARTS.items()], "酷狗榜单"))
+
+    def kuwo(self):
+        def one(n):
+            d = json.loads(get(f"https://kbangserver.kuwo.cn/ksong.s?from=pc&fmt=json&type=bang&data=content&id={n}&pn=0&rn=300")[0])
+            rows = d.get("musiclist") or []
+            if len(rows) < 10 or not re.fullmatch(r"\d{4}-\d\d-\d\d", d.get("pub") or ""):
+                raise Skip("榜单不完整")
+            songs = {}
+            for i, x in enumerate(rows, 1):
+                if by_me(html.unescape(x["artist"])):
+                    songs.setdefault(html.unescape(x["name"]).strip(), (i, None))
+            return d["pub"], len(rows), songs
+        return self._record("酷我音乐", *many([(k, lambda n=n: one(n)) for k, n in KUWO_CHARTS.items()], "酷我榜单"))
+
+    def uni(self):
+        """腾讯音乐由你榜，本周实时榜。"""
+        d = json.loads(get("https://yobang.tencentmusic.com/unichartsapi/v1/songs/charts/dynamic?offset=0&limit=200&platform=website")[0])["data"]
+        rows = d.get("chartsList") or []
+        if len(rows) < 100:
+            raise Skip("榜单不完整")
+        when = datetime.strptime(d["updateTime"], "%Y.%m.%d %H:%M").replace(tzinfo=timezone(timedelta(hours=8)))
+        songs = {}
+        for x in rows:
+            if by_me(x["singerName"]):
+                songs.setdefault(x["songName"], (x["rank"], float(x["uniIndex"])))
+        self._record("由你榜", {"周榜（实时）": (when.date().isoformat(), len(rows), songs)}, [])
+        top = f"《Enough》第 {songs['Enough'][0]}，{songs['Enough'][1]:.2f} 分" if "Enough" in songs else f"《Enough》不在前 {len(rows)} 名"
+        return iso(when), f"{d['issueTitle']}：{top}；周深共 {len(songs)} 首歌上榜"
 
 
 AUTO = ["global_rank", "itunes", "itunes_ww", "spotify_daily", "spotify_weekly", "spotify_listeners",
-        "apple", "shazam", "spotify_artist"]
+        "apple", "shazam", "spotify_artist", "spotify_track", "youtube", "ytmusic", "qq", "kugou", "kuwo", "uni"]
 
 
 def main():
@@ -436,7 +669,7 @@ def main():
             if got and got[0] >= (p["as_of"] or ""):
                 p["as_of"], p["result"] = got
         board.save("platforms.json", plats)
-        line = f"{p['platform']}：" + (f"没抓到，保留旧数据（{err}）" if err else f"成功，数据截至 {p['as_of']}，{p['result']}" if got else "kworb 没有更新的数字，保留旧数据")
+        line = f"{p['platform']}：" + (f"没抓到，保留旧数据（{err}）" if err else f"成功，数据截至 {p['as_of']}，{p['result']}" if got else "没有更新的数字，保留旧数据")
         lines.append(line)
         print("  " + line)
         if err:

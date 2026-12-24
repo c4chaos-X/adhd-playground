@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       enough_streams:
-        description: "《Enough》Spotify 累计播放量（只想更新 kworb 数据就留空）"
+        description: "备用：手动填《Enough》Spotify 累计播放量（平时留空）"
         required: false
         type: string
 
@@ -43,7 +43,7 @@ jobs:
         run: python3 zhoushen/add_streams.py
         env:
           ENOUGH_STREAMS: ${{ inputs.enough_streams }}
-      - name: 从 kworb 抓数据
+      - name: 抓取各平台数据
         run: python3 zhoushen/fetch.py
       - name: 同步仓库里其他项目的已发布网页
         id: others
