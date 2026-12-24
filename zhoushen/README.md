@@ -11,7 +11,10 @@ GitHub Actions 每小时运行一次 `fetch.py`，从 [kworb.net](https://kworb.
 | 文件 | 用途 |
 |---|---|
 | `fetch.py` | 抓取脚本，只用 Python 标准库 |
+| `add_streams.py` | 检查并保存手动填写的播放量 |
 | `site/` | 网页、图标和全部历史数据 |
 | `other-pages/`、`keep_other_pages.sh` | GitHub Pages 每次发布会替换整个网站，所以这里存一份 nyc-show-deals 已发布网页的原件，发布时原样带上。请不要手动修改 |
 
-想马上更新一次：打开仓库的 Actions 页 → 左边选“周深数据看板 (hourly)” → Run workflow。
+想马上更新一次：打开[任务页](https://github.com/c4chaos-X/adhd-playground/actions/workflows/zhoushen.yml) → Run workflow。
+
+填写《Enough》的 Spotify 播放量：同一个地方，在输入框里填累计播放量，再点绿色的 Run workflow。同一天再填一次会更正上一次。
