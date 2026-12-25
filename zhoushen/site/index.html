@@ -18,7 +18,7 @@
 <body>
 <div class="zs">
 <header class="zs-top"><div class="zs-intro"><h1 class="zs-h1" id="top">周深数据看板</h1>
-<p class="zs-lead">《Enough》目前在 <b data-draw="no1">—</b> 个地区拿下 iTunes 单曲榜第 1，共 <b data-draw="count">—</b> 个地区上榜。</p></div>
+<p class="zs-lead">《Enough》目前在 <b data-draw="no1">—</b> 个地区拿下 iTunes 单曲榜第 1，共 <b data-draw="count">—</b> 个地区上榜。第二首新歌《Edge of the Knife》也已加入跟踪。</p></div>
 <div class="zs-card" id="global-rank"><a class="zs-go" href="https://kworb.net/itunes/artist/zhoushen.html" target="_blank" rel="noopener">kworb 全球艺人榜 · 打开周深页面 ↗</a><span class="zs-big">第 <span data-draw="gv" data-f="current">—</span></span><span class="zs-sub"><span data-draw="gv" data-f="points">—</span> 分</span>
 <div class="zs-spark" data-draw="gspark"></div>
 <dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-draw="gv" data-f="best7">—</span></dd><dt>历史最高</dt><dd><span data-draw="gv" data-f="best">—</span></dd></dl>
@@ -39,6 +39,9 @@
 <p class="zs-lead" style="margin-top:8px">全球 iTunes 单曲榜：第 <b><span data-draw="wv" data-f="rank">—</span></b>（<span data-draw="wv" data-f="points">—</span> 分）</p>
 <div class="zs-chips" data-draw="chips"></div>
 <p class="zs-note">走势和历史最高在 iTunes 标签里，国内三个平台在“国内 TME”标签里。</p></section>
+<section id="new-songs"><h2 class="zs-h2">两首新歌的各平台名次</h2>
+<div class="zs-wrap"><table class="zs-t"><thead><tr><th>榜单</th><th class="zs-n">Enough</th><th class="zs-n">Edge of the Knife</th></tr></thead><tbody data-draw="newsongs"></tbody></table></div>
+<p class="zs-note">只列目前至少有一首在榜的榜单。大数字是当前名次，“最高”从看板开始记录算起。“未上榜”指不在能查到的名次内：QQ音乐每个榜只能查前 20 名，酷狗前 110 名，其余一般是前 100 到 300 名。</p></section>
 <section id="freshness"><h2 class="zs-h2">各平台现状与更新时间</h2>
 <div class="zs-wrap"><table class="zs-t"><thead><tr><th>平台</th><th>数据截至</th><th>现在的情况</th><th>时间依据</th></tr></thead><tbody data-draw="plat"></tbody></table></div></section>
 <p class="zs-note" data-draw="checked"></p>
@@ -71,6 +74,14 @@
 <section id="enough"><h2 class="zs-h2">《Enough》iTunes 名次走势</h2><span class="zs-ts" data-draw="ts" data-p="itunes">—</span>
 <div class="zs-tiles" data-draw="tiles"></div>
 <p class="zs-note">线越高名次越好，图最多显示最近 7 天。</p></section>
+<section id="knife-ww"><h2 class="zs-h2">《Edge of the Knife》全球 iTunes 单曲榜</h2><span class="zs-ts" data-song="Edge of the Knife" data-draw="wwts">—</span>
+<div class="zs-two" style="margin-top:12px"><div class="zs-card" id="knife-ww-card"><span class="zs-lab">当前名次</span><span class="zs-big">第 <span data-song="Edge of the Knife" data-draw="wv" data-f="rank">—</span></span><span class="zs-sub"><span data-song="Edge of the Knife" data-draw="wv" data-f="points">—</span> 分 · 上榜第 <span data-song="Edge of the Knife" data-draw="wv" data-f="days">—</span> 天</span>
+<div class="zs-spark" data-song="Edge of the Knife" data-draw="wwc"></div>
+<dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-song="Edge of the Knife" data-draw="wv" data-f="best7">—</span></dd><dt>历史最高</dt><dd><span data-song="Edge of the Knife" data-draw="wv" data-f="best">—</span></dd></dl></div>
+<div class="zs-card zs-shot" id="knife-ww-shot"><h3 class="zs-h3">前后各 5 首</h3><table class="zs-t"><thead><tr><th class="zs-n">名次</th><th>歌曲</th><th class="zs-n">分数</th></tr></thead><tbody data-song="Edge of the Knife" data-draw="wwn"></tbody></table></div></div></section>
+<section id="knife"><h2 class="zs-h2">《Edge of the Knife》iTunes 名次走势</h2><span class="zs-ts" data-draw="ts" data-p="itunes">—</span>
+<div class="zs-tiles" data-song="Edge of the Knife" data-draw="tiles"></div>
+<p class="zs-note">线越高名次越好，图最多显示最近 7 天。</p></section>
 <section id="other"><h2 class="zs-h2">其他歌曲的 iTunes 名次</h2><span class="zs-ts" data-draw="ts" data-p="itunes">—</span>
 <div class="zs-wrap"><table class="zs-t"><thead><tr><th>歌曲</th><th>地区</th><th class=zs-n>当前</th><th class=zs-n>近 7 天最高</th><th class=zs-n>历史最高</th></tr></thead><tbody data-draw="others"></tbody></table></div></section>
 </section>
@@ -79,6 +90,10 @@
 <span class="zs-sub"><span data-draw="es" data-f="day">—</span> 当天新增 <span data-draw="es" data-f="gain">—</span></span>
 <div class="zs-spark" data-draw="esc"></div>
 <span class="zs-ts" data-draw="ts" data-p="spotify_track">—</span></div>
+<div class="zs-card" id="knife-card"><a class="zs-go" data-draw="knifelink" href="https://open.spotify.com/artist/0BezPR1Hn38i8qShQKunSD/discography/all" target="_blank" rel="noopener">Spotify 页面 ↗</a><span class="zs-lab">新歌《Edge of the Knife》累计播放</span><span class="zs-big"><span data-song="Edge of the Knife" data-draw="es" data-f="streams">—</span></span>
+<span class="zs-sub"><span data-song="Edge of the Knife" data-draw="es" data-f="day">—</span> 当天新增 <span data-song="Edge of the Knife" data-draw="es" data-f="gain">—</span></span>
+<div class="zs-spark" data-song="Edge of the Knife" data-draw="esc"></div>
+<span class="zs-ts" data-draw="ts" data-p="spotify_knife">—</span></div>
 <div class="zs-card" id="kpi2-spotify_listeners"><span class="zs-lab">Spotify 月听众</span><span class="zs-big"><span data-draw="kv" data-s="spotify_listeners" data-f="current">—</span></span>
 <div class="zs-spark" data-draw="kspark" data-s="spotify_listeners"></div>
 <dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-draw="kv" data-s="spotify_listeners" data-f="high7">—</span></dd><dt>近 7 天最低</dt><dd><span data-draw="kv" data-s="spotify_listeners" data-f="low7">—</span></dd><dt>历史最高</dt><dd><span data-draw="kv" data-s="spotify_listeners" data-f="best">—</span></dd></dl>
@@ -86,6 +101,8 @@
 <section id="enough-streams"><h2 class="zs-h2">《Enough》每天播放明细</h2>
 <div class="zs-wrap"><table class="zs-t"><thead><tr><th>日期</th><th class="zs-n">当天新增</th><th class="zs-n">累计播放</th><th>来源</th></tr></thead><tbody data-draw="esl"></tbody></table></div>
 <p class="zs-note">上面的图里，柱子总高是到那天为止的总播放量，顶上那段是当天新增。Spotify 只公开累计播放；当天新增是两次累计相减，中间漏掉的日子会算进下一次的新增里。Spotify 每天约美东 16:00 更新一次，看板在 16:10 左右读取；还没更新就每小时再试，读到新数字为止。12/21 的累计来自第三方网站 MyStreamCount，只含上线后的几个小时。</p></section>
+<section id="knife-streams"><h2 class="zs-h2">《Edge of the Knife》每天播放明细</h2>
+<div class="zs-wrap"><table class="zs-t"><thead><tr><th>日期</th><th class="zs-n">当天新增</th><th class="zs-n">累计播放</th><th>来源</th></tr></thead><tbody data-draw="ksl"></tbody></table></div></section>
 <section id="spotify-charts"><h2 class="zs-h2">Spotify 榜单</h2><span class="zs-ts" data-draw="ts" data-p="spotify_daily">—</span>
 <p class="zs-lead" data-draw="spsum">—</p>
 <div class="zs-wrap"><table class="zs-t"><thead><tr><th>地区</th><th>日榜</th><th>周榜</th><th>近 7 天最高</th><th>历史最高</th></tr></thead><tbody data-draw="spc"></tbody></table></div>

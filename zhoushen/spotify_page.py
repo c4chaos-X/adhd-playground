@@ -31,10 +31,15 @@ TOP_JS = """(() => {
     return a && n ? [a.textContent.trim(), Number(n.replace(/,/g, ''))] : null;
   }).filter(Boolean);
 })()"""
-PLAYS_JS = """(() => {
+# 单曲页的播放量。歌名对上但没有显示确切数字（刚上线）时是 0，页面没打开是 null
+PLAYS_JS = """(song => {
   const e = document.querySelector('[data-testid="playcount"]');
-  return e && document.title.startsWith('Enough') ? Number(e.textContent.replace(/\\D/g, '')) : null;
-})()"""
+  if (!document.title.toLowerCase().startsWith(song.toLowerCase())) return null;
+  const t = e ? e.textContent.trim() : '';
+  return /^\\d[\\d,]*$/.test(t) ? Number(t.replace(/,/g, '')) : 0;
+})(%s)"""
+# 作品页（新的在前）里所有单曲的歌名和网址
+SONGS_JS = """[...document.querySelectorAll('main a[href*="/track/"]')].map(a => [a.textContent.trim(), a.href])"""
 
 
 class Chrome:
@@ -105,13 +110,21 @@ class Chrome:
         return value
 
 
-def read_all():
-    """返回 (热门歌曲 [[歌名, 播放量], …], 《Enough》播放量)；读不到的部分是 [] 或 None。"""
+def read_all(song, url=None):
+    """返回 (热门歌曲 [[歌名, 播放量], …], 《Enough》播放量, song 的网址, song 的播放量)。
+
+    读不到的部分是 [] 或 None；作品页读到了但里面没有这首歌时，网址是空字符串。
+    """
+    is_it = lambda title: title.casefold().startswith(song.casefold())
     with Chrome() as c:
         top = c.read(ARTIST, TOP_JS, lambda v: v and len(v) >= 10)
-        plays = c.read(ENOUGH, PLAYS_JS, bool)
-    return top or [], plays
+        plays = c.read(ENOUGH, PLAYS_JS % json.dumps("Enough"), bool)
+        if not url:
+            found = c.read(ARTIST + "/discography/all", SONGS_JS, lambda v: v and (len(v) >= 4 or any(is_it(t) for t, _ in v)))
+            url = next((u for t, u in found if is_it(t)), "") if found else None
+        n = c.read(url, PLAYS_JS % json.dumps(song), bool) if url else None
+    return top or [], plays, url, n
 
 
 if __name__ == "__main__":
-    print(read_all())
+    print(read_all("Edge of the Knife"))
