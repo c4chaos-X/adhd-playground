@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.parse
 
 ARTIST = "https://open.spotify.com/artist/0BezPR1Hn38i8qShQKunSD"
 ENOUGH = "https://open.spotify.com/track/6KWyejfVmbjzbH6EeR9AcM"
@@ -38,8 +39,11 @@ PLAYS_JS = """(song => {
   const t = e ? e.textContent.trim() : '';
   return /^\\d[\\d,]*$/.test(t) ? Number(t.replace(/,/g, '')) : 0;
 })(%s)"""
-# 作品页（新的在前）里所有单曲的歌名和网址
-SONGS_JS = """[...document.querySelectorAll('main a[href*="/track/"]')].map(a => [a.textContent.trim(), a.href])"""
+# 搜索页或专辑页里周深唱的歌：歌名和网址
+SONGS_JS = """[...document.querySelectorAll('[data-testid="tracklist-row"]')]
+  .filter(r => r.querySelector('a[href*="/artist/%s"]'))
+  .map(r => r.querySelector('a[href*="/track/"]')).filter(Boolean).map(a => [a.textContent.trim(), a.href])""" % ARTIST.split("/")[-1]
+ALBUMS_JS = """[...document.querySelectorAll('main a[href*="/album/"]')].map(a => [a.textContent.trim(), a.href])"""
 
 
 class Chrome:
@@ -110,18 +114,34 @@ class Chrome:
         return value
 
 
+def find(c, song, album):
+    """找一首歌的网址：先搜歌名，搜不到再看歌手页上的专辑。确实没有时返回 ""，页面都没读到返回 None。"""
+    pages = ["https://open.spotify.com/search/" + urllib.parse.quote(f"zhou shen {song}") + "/tracks"]
+    loaded = False
+    for i in range(4):
+        if i == 1:  # 搜索没找到，去歌手页找专辑
+            links = c.read(ARTIST, ALBUMS_JS, bool) or []
+            pages += list(dict.fromkeys(u for t, u in links if t.casefold().startswith(album.casefold())))[:3]
+        if i >= len(pages):
+            break
+        rows = c.read(pages[i], SONGS_JS, bool, 15)
+        loaded = loaded or bool(rows)
+        for title, url in rows or []:
+            if title.casefold().startswith(song.casefold()):
+                return url
+    return "" if loaded else None
+
+
 def read_all(song, url=None):
     """返回 (热门歌曲 [[歌名, 播放量], …], 《Enough》播放量, song 的网址, song 的播放量)。
 
-    读不到的部分是 [] 或 None；作品页读到了但里面没有这首歌时，网址是空字符串。
+    读不到的部分是 [] 或 None；页面读到了但里面没有这首歌时，网址是空字符串。
     """
-    is_it = lambda title: title.casefold().startswith(song.casefold())
     with Chrome() as c:
         top = c.read(ARTIST, TOP_JS, lambda v: v and len(v) >= 10)
         plays = c.read(ENOUGH, PLAYS_JS % json.dumps("Enough"), bool)
         if not url:
-            found = c.read(ARTIST + "/discography/all", SONGS_JS, lambda v: v and (len(v) >= 4 or any(is_it(t) for t, _ in v)))
-            url = next((u for t, u in found if is_it(t)), "") if found else None
+            url = find(c, song, "SHEN")
         n = c.read(url, PLAYS_JS % json.dumps(song), bool) if url else None
     return top or [], plays, url, n
 

@@ -515,13 +515,13 @@ class Board:
         return self._plays("enough_streams.json", ENOUGH, lambda: self._pages()[1])
 
     def spotify_knife(self):
-        """《Edge of the Knife》的累计播放。单曲页网址由脚本在周深的作品页里自己找。"""
+        """《Edge of the Knife》的累计播放。单曲页网址由脚本在 Spotify 上自己找。"""
         log = self.load("knife_streams.json")
         if log and log[-1]["at"] >= spotify_slot(datetime.now(UTC)):
             return None
         _, _, url, n = self._pages()
         if url is None:
-            raise Skip("作品页没有读到")
+            raise Skip("Spotify 搜索页和专辑页都没有读到")
         if not url:
             return iso(datetime.now(UTC)), f"Spotify 上还没有找到《{KNIFE}》，每小时再找"
         plats = self.load("platforms.json")
