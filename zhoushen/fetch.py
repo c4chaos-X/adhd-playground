@@ -323,6 +323,33 @@ class Board:
             self.save("rank.json", log)
         return iso(at), f"第 {pos}，{points} 分（按 Zhou Shen 这个名字）"
 
+    def itunes_page(self):
+        """kworb 的周深总结页：每首歌、每张专辑在各地的名次和 24 小时变化。"""
+        page, when = get("itunes/artist/zhoushen.html")
+        names = {"itu": "iTunes", "spo": "Spotify", "app": "Apple Music", "you": "YouTube", "sha": "Shazam", "dee": "Deezer"}
+        items = []
+        for block in ("songs", "albums"):
+            m = re.search(rf"<div id='{block}'.*?</table>", page, re.S)
+            for title, body in re.findall(r'<div class="wrap"><b>(.*?)</b></div>(.*?)</td>', m.group(0) if m else "", re.S):
+                title = text(title)
+                rows = []
+                for cls, href, pos, place, change in re.findall(
+                        r'<div class="([^"]*)"><a [^>]*?href="([^"]+)">#(\d+) ([^<]+)</a>(?:\s*<span class="change24">\(([^)]*)\)</span>)?', body):
+                    cls = cls.split()
+                    code = re.search(r"/([a-z]+)(?:_\w+)?\.html", href)
+                    rows.append({"service": next((names[c] for c in cls if c in names), "其他"),
+                                 "region": REGION.get(code.group(1) if code else "", text(place)),
+                                 "rank": int(pos), "change": change, "dupe": "dupe" in cls})
+                if rows:
+                    album = block == "albums"
+                    items.append({"title": re.sub(r"^Album: ", "", title) if album else song_name("Zhou Shen - " + title),
+                                  "album": album, "rows": rows})
+        if not items:
+            raise Skip("总结页上没有读到歌曲")
+        self.save("itunes_page.json", items)
+        albums = sum(i["album"] for i in items)
+        return iso(title_time(page, when)), f"{len(items) - albums} 首歌" + (f"、{albums} 张专辑" if albums else "") + "在榜"
+
     def itunes(self):
         series = self.load("itunes.json")
         codes = {CODE[s["region"]] for s in series if s["region"] in CODE}
@@ -700,7 +727,7 @@ class Board:
         return iso(when), f"{d['issueTitle']}：{top}；周深共 {len(songs)} 首歌上榜"
 
 
-AUTO = ["global_rank", "itunes", "itunes_ww", "spotify_daily", "spotify_weekly", "spotify_listeners",
+AUTO = ["global_rank", "itunes_page", "itunes", "itunes_ww", "spotify_daily", "spotify_weekly", "spotify_listeners",
         "apple", "shazam", "spotify_artist", "spotify_track", "spotify_knife", "youtube", "ytmusic", "qq", "kugou", "kuwo", "uni"]
 
 

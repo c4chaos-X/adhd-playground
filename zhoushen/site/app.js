@@ -1,7 +1,7 @@
 // 周深数据看板。数据在 data/ 里，由 GitHub Actions 每小时更新；这里只负责读取和显示。
 const dash = (() => {
   const files = {
-    global_rank: 'rank', itunes_raw: 'itunes', ww_itunes: 'ww_itunes', metric_history: 'metrics', records: 'records',
+    global_rank: 'rank', itunes_raw: 'itunes', itunes_page: 'itunes_page', ww_itunes: 'ww_itunes', metric_history: 'metrics', records: 'records',
     platforms: 'platforms', spotify_charts: 'spotify_charts', other_charts: 'other_charts', enough_streams: 'enough_streams', knife_streams: 'knife_streams',
     song_history: 'song_history', spotify_top: 'spotify_top', videos: 'videos', tme_history: 'tme_history', domestic: 'domestic', meta: 'meta',
   };
@@ -91,8 +91,6 @@ dash.calc('rank_list',{inputs:['global_rank'],fn:(ranks)=>{const arr=v=>typeof v
 const ENOUGH='Enough',KNIFE='Edge of the Knife',NEW=[ENOUGH,KNIFE];const songOf=e=>e.dataset.song||ENOUGH;
 dash.calc('ww_now',{inputs:['ww_itunes'],fn:(chart)=>NEW.flatMap(song=>{const a=chart.filter(r=>r.song===song).sort((x,y)=>new Date(x.at)-new Date(y.at));const l=a[a.length-1];if(!l)return[];const best=b=>{const v=b.map(r=>r.rank).filter(x=>x!=null);return v.length?Math.min(...v):null;};return[{song,chart_date:l.chart_date,rank:l.rank,points:l.points,days:l.days,best7:best(a.filter(r=>+new Date(r.at)>=+new Date(l.at)-7*864e5)),best:best(a)}];})});
 dash.calc('ww_near',{inputs:['ww_itunes'],fn:(chart)=>{const arr=v=>typeof v==='string'?JSON.parse(v):v||[];return NEW.flatMap(song=>{const s=chart.filter(r=>r.song===song).sort((x,y)=>new Date(y.at)-new Date(x.at)).find(r=>arr(r.around).length);return s?arr(s.around).map(x=>({song,pos:x.pos,title:x.title,points:x.points})):[];});}});
-dash.calc('enough_no1',{inputs:['itunes_now'],fn:(now)=>now.filter(r=>r.song==='Enough'&&r.current===1).length});
-dash.calc('enough_count',{inputs:['itunes_now'],fn:(now)=>now.filter(r=>r.song==='Enough'&&r.current!=null).length});
 dash.calc('kpi',{inputs:['metric_history','records'],fn:(history,records)=>records.map(k=>{const a=history.filter(r=>r.series===k.series).sort((x,y)=>new Date(x.at)-new Date(y.at));const l=a[a.length-1];const w=a.filter(r=>+new Date(r.at)>=+new Date(l.at)-7*864e5).map(r=>r.value);return{series:k.series,current:l.value,at:l.at,high7:Math.max(...w),low7:Math.min(...w),best:Math.max(k.best??0,...a.map(r=>r.value)),note:'历史最高：'+k.note};})});
 for(const[id,src]of[['enough_daily','enough_streams'],['knife_daily','knife_streams']])dash.calc(id,{inputs:[src],fn:(plays)=>{const a=[...plays].sort((x,y)=>new Date(x.at)-new Date(y.at));return a.map((r,i)=>({id:r.id,at:r.at,day:r.day||new Date(+new Date(r.at)-42*36e5).toISOString().slice(0,10),streams:Number(r.streams),gain:i?r.streams-a[i-1].streams:Number(r.streams),source:r.source})).reverse();}});
 dash.calc('song_now',{inputs:['spotify_top','song_history'],fn:(top,history)=>top.map(t=>{const a=history.filter(r=>r.song===t.song).sort((x,y)=>new Date(x.at)-new Date(y.at));const l=a[a.length-1];const T=+new Date(l.at);const ref=a.find(r=>{const d=(T-new Date(r.at))/864e5;return d>=6.5&&d<=8;});const o=a.find(r=>r.at.startsWith('2026-10-28'));return{position:t.position,song:t.song,streams:l.streams,gain7:ref?l.streams-ref.streams:null,per_day:o?Math.round((l.streams-o.streams)/((T-new Date(o.at))/864e5)):null};})});
@@ -112,8 +110,8 @@ const row=(tb,key,cells)=>{const tr=el('tr');tr.dataset.key=key;cells.forEach(([
 const none=(tb,n,x)=>{const tr=el('tr'),td=el('td','zs-off',x);td.colSpan=n;tr.append(td);tb.append(tr);};
 const ok=id=>{const g=dash.data(id);return g.status==='ok'?g.data:null;};
 const off=(v,t)=>v==null?el('span','zs-off',t||'未上榜'):num(v);
-dash.draw('no1',e=>{const c=ok('enough_no1');e.textContent=c==null?'—':c;});
-dash.draw('count',e=>{const c=ok('enough_count');e.textContent=c==null?'—':c;});
+dash.draw('no1',e=>{const g=ok('itunes_now');e.textContent=g?g.filter(r=>r.song===songOf(e)&&r.current===1).length:'—';});
+dash.draw('count',e=>{const g=ok('itunes_now');e.textContent=g?g.filter(r=>r.song===songOf(e)&&r.current!=null).length:'—';});
 dash.draw('ts',e=>{const g=ok('platforms');const r=g&&g.find(x=>x.id===e.dataset.p);if(!r){e.textContent='—';return;}if(!r.as_of){e.textContent=`还没有数据（${f(r.captured,NY)} 美东查过）`;return;}e.replaceChildren(el('span',hrs(r.as_of)>r.max_age_hours?'zs-old':'',`数据截至 ${stamp(r.as_of)}（${ago(r.as_of)}）`),state(r));});
 dash.draw('kv',e=>{const g=ok('kpi');const r=g&&g.find(x=>x.series===e.dataset.s);const v=r&&r[e.dataset.f];e.textContent=v==null?'—':typeof v==='number'?num(v):v;});
 function spark(box,pts,o){
@@ -175,6 +173,18 @@ const och=(name,pf)=>rows(name,'other_charts',5,(tb,d)=>d.filter(r=>r.platform==
 och('apl','Apple Music');och('shz','Shazam');
 dash.draw('apsum',e=>{const g=ok('other_charts');if(!g){e.textContent='—';return;}const a=g.filter(r=>r.platform==='Apple Music'&&r.rank!=null);e.textContent=a.length?'目前上榜：'+a.map(r=>r.region).join('、'):'目前没有歌曲上榜，上榜后名次会显示在这里。';});
 dash.draw('chips',box=>{const n=ok('itunes_now');box.replaceChildren();if(!n){box.textContent='—';return;}const mine=n.filter(r=>r.song===songOf(box));if(!mine.length)box.append(el('span','zs-off','还没有在任何地区上榜'));mine.sort((a,b)=>(a.current??999)-(b.current??999)).forEach(r=>{const c=el('span','zs-chip',r.region);const b=el('b','',r.current==null?'未上榜':r.current);c.append(b);box.append(c);});});
+// iTunes 总览：照 kworb 总结页，每首歌一栏；最新的歌在最前，专辑在最后
+const SUBS={[KNIFE]:'it-knife',[ENOUGH]:'it-enough'};
+const moved=c=>{if(!c)return null;if(c==='NE')return'新上榜';if(c==='RE')return'重新上榜';const n=parseInt(c,10);return n>0?'↑'+n:n<0?'↓'+(-n):null;};
+dash.draw('sumline',e=>{const g=ok('itunes_page');if(!g){e.textContent='';return;}const n=g.filter(i=>!i.album).length;e.textContent=`现在有 ${n} 首歌${g.length>n?`、${g.length-n} 张专辑`:''}在榜。`;});
+dash.draw('songcards',box=>{const g=ok('itunes_page');box.replaceChildren();if(!g){box.textContent='—';return;}
+ const order=i=>i.album?9:i.title===KNIFE?0:i.title===ENOUGH?1:2;
+ [...g].sort((a,b)=>order(a)-order(b)).forEach(i=>{const c=el('div','zs-card zs-song'),h=el('h3','zs-h3');
+  if(!i.album&&SUBS[i.title]){const b=el('button','zs-jump',i.title+' ›');b.type='button';b.onclick=()=>show(SUBS[i.title],true);h.append(b);}else h.textContent=i.title;
+  c.append(h);if(i.album)c.append(el('span','zs-sub','专辑'));
+  for(const s of new Set(i.rows.map(r=>r.service))){const rs=i.rows.filter(r=>r.service===s),n1=rs.filter(r=>r.rank===1&&!r.dupe).length;c.append(el('span','zs-lab',s+(n1?`（${n1} 个第 1）`:'')));const ul=el('ul');
+   rs.forEach(r=>{const li=el('li',r.dupe?'zs-off':r.rank===1?'zs-one':''),m=moved(r.change);li.append(el('b','','#'+num(r.rank)),el('span','',r.region+(r.dupe?'（另一版本）':'')));if(m)li.append(el('span','zs-mv',m));ul.append(li);});c.append(ul);}
+  box.append(c);});});
 // 两首新歌在各平台的名次对照：只列目前至少有一首在榜的榜单，整个平台都没有时合成一行
 dash.calc('new_songs',{inputs:['itunes_now','ww_now','spotify_charts','other_charts','tme_now'],fn:(it,ww,sp,oc,tm)=>{
  const out=[],add=(group,items)=>{const m=new Map();items.filter(i=>NEW.includes(i.song)&&(i.current!=null||i.best!=null)).forEach(i=>{if(!m.has(i.chart))m.set(i.chart,{});m.get(i.chart)[i.song]=i;});for(const[k,c]of m)if(!Object.values(c).some(i=>i.current!=null))m.delete(k);const low=r=>Math.min(...NEW.map(s=>r[1][s]?.current??999));if(!m.size)out.push({group,chart:'',cells:{}});[...m].sort((a,b)=>low(a)-low(b)).forEach(([chart,cells])=>out.push({group,chart,cells}));};
@@ -214,11 +224,12 @@ dash.draw('checked',e=>{const m=ok('meta');e.textContent=m&&m.checked?`最近一
 const cell=v=>{let t=v==null?'':String(v);if(typeof v==='string'&&/^[=+\-@\t]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
 document.querySelectorAll('[data-export]').forEach(b=>b.addEventListener('click',async()=>{let good=true;try{const li=b.dataset.export==='list';const d=ok(li?'rank_list':'rank_log')||[];const head=li?['名单','名次','艺人','分数','比周深']:['时间（美东）','排名','比上一次','分数','来源'];const body=d.map(r=>li?[r.list==='top'?'前20名':'周深前后',r.pos,r.artist,r.points,r.gap]:[f(r.at,NY),r.rank,r.change,r.points,r.source]);await dash.save({filename:li?'global_rank_list.csv':'zhou_shen_rank_history.csv',data:'\ufeff'+[head,...body].map(x=>x.map(cell).join(',')).join('\r\n')});}catch(x){good=!!(x&&x.name==='AbortError');}document.querySelectorAll('#export-fail').forEach(p=>{p.hidden=good;});}));
 const tabEls=()=>[...document.querySelectorAll('.zs-tab')],panes=()=>[...document.querySelectorAll('.zs-pane')];
-const show=(id,save)=>{if(!panes().some(p=>p.id===id))return;panes().forEach(p=>{p.hidden=p.id!==id;});tabEls().forEach(t=>{const on=t.dataset.tab===id;t.setAttribute('aria-selected',on?'true':'false');t.tabIndex=on?0:-1;if(on){const b=t.parentElement;if(b.scrollWidth>b.clientWidth)b.scrollLeft=t.offsetLeft-b.offsetLeft-(b.clientWidth-t.offsetWidth)/2;}});if(save)dash.setLink(id);};
-tabEls().forEach(t=>{t.addEventListener('click',()=>show(t.dataset.tab,true));t.addEventListener('keydown',e=>{const a=tabEls(),i=a.indexOf(t),n=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:null;if(n==null)return;e.preventDefault();const x=a[(n+a.length)%a.length];x.focus();show(x.dataset.tab,true);});});
+const subEls=()=>[...document.querySelectorAll('.zs-subtab')],subPanes=()=>[...document.querySelectorAll('.zs-subpane')];
+const show=(id,save)=>{const link=id;if(subPanes().some(p=>p.id===id)){subPanes().forEach(p=>{p.hidden=p.id!==id;});subEls().forEach(t=>{const on=t.dataset.sub===id;t.setAttribute('aria-selected',on?'true':'false');t.tabIndex=on?0:-1;});id='itunes';}if(!panes().some(p=>p.id===id))return;panes().forEach(p=>{p.hidden=p.id!==id;});tabEls().forEach(t=>{const on=t.dataset.tab===id;t.setAttribute('aria-selected',on?'true':'false');t.tabIndex=on?0:-1;if(on){const b=t.parentElement;if(b.scrollWidth>b.clientWidth)b.scrollLeft=t.offsetLeft-b.offsetLeft-(b.clientWidth-t.offsetWidth)/2;}});if(save){dash.setLink(link);dash.redraw();}};
+for(const[els,key]of[[tabEls,'tab'],[subEls,'sub']])els().forEach(t=>{t.addEventListener('click',()=>show(t.dataset[key],true));t.addEventListener('keydown',e=>{const a=els(),i=a.indexOf(t),n=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:null;if(n==null)return;e.preventDefault();const x=a[(n+a.length)%a.length];x.focus();show(x.dataset[key],true);});});
 if(location.hash)show(decodeURIComponent(location.hash.slice(1)),false);
-let before=null;
-window.addEventListener('beforeprint',()=>{if(before==null){const p=panes().find(q=>!q.hidden);before=p?p.id:'';}panes().forEach(p=>{p.hidden=false;});});
-window.addEventListener('afterprint',()=>{if(before!=null){const b=before;before=null;if(b)show(b,false);}});
+let before=null,subBefore=null;
+window.addEventListener('beforeprint',()=>{if(before==null){const p=panes().find(q=>!q.hidden);before=p?p.id:'';const q=subPanes().find(x=>!x.hidden);subBefore=q&&q.id;}subPanes().forEach(p=>{p.hidden=false;});panes().forEach(p=>{p.hidden=false;});});
+window.addEventListener('afterprint',()=>{if(before!=null){const b=before;before=null;if(subBefore)show(subBefore,false);if(b)show(b,false);}});
 
 dash.start();

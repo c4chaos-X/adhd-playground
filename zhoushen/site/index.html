@@ -18,7 +18,7 @@
 <body>
 <div class="zs">
 <header class="zs-top"><div class="zs-intro"><h1 class="zs-h1" id="top">周深数据看板</h1>
-<p class="zs-lead">《Enough》目前在 <b data-draw="no1">—</b> 个地区拿下 iTunes 单曲榜第 1，共 <b data-draw="count">—</b> 个地区上榜。第二首新歌《Edge of the Knife》也已加入跟踪。</p></div>
+<p class="zs-lead">最新的《Edge of the Knife》在 <b data-song="Edge of the Knife" data-draw="no1">—</b> 个地区拿下 iTunes 单曲榜第 1，共 <b data-song="Edge of the Knife" data-draw="count">—</b> 个地区上榜；《Enough》<b data-draw="no1">—</b> 个第 1，<b data-draw="count">—</b> 个地区上榜。</p></div>
 <div class="zs-card" id="global-rank"><a class="zs-go" href="https://kworb.net/itunes/artist/zhoushen.html" target="_blank" rel="noopener">kworb 全球艺人榜 · 打开周深页面 ↗</a><span class="zs-big">第 <span data-draw="gv" data-f="current">—</span></span><span class="zs-sub"><span data-draw="gv" data-f="points">—</span> 分</span>
 <div class="zs-spark" data-draw="gspark"></div>
 <dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-draw="gv" data-f="best7">—</span></dd><dt>历史最高</dt><dd><span data-draw="gv" data-f="best">—</span></dd></dl>
@@ -65,25 +65,41 @@
 <p class="zs-note" data-draw="rlogn"></p></section>
 </section>
 <section class="zs-pane" id="itunes" role="tabpanel" aria-labelledby="tab-itunes" hidden>
-<section id="ww"><h2 class="zs-h2">《Enough》全球 iTunes 单曲榜</h2><span class="zs-ts" data-draw="wwts">—</span>
-<div class="zs-two" style="margin-top:12px"><div class="zs-card" id="ww-card"><span class="zs-lab">当前名次</span><span class="zs-big">第 <span data-draw="wv" data-f="rank">—</span></span><span class="zs-sub"><span data-draw="wv" data-f="points">—</span> 分 · 上榜第 <span data-draw="wv" data-f="days">—</span> 天</span>
-<div class="zs-spark" data-draw="wwc"></div>
-<dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-draw="wv" data-f="best7">—</span></dd><dt>历史最高</dt><dd><span data-draw="wv" data-f="best">—</span></dd></dl></div>
-<div class="zs-card zs-shot" id="ww-shot"><h3 class="zs-h3">前后各 5 首</h3><table class="zs-t"><thead><tr><th class="zs-n">名次</th><th>歌曲</th><th class="zs-n">分数</th></tr></thead><tbody data-draw="wwn"></tbody></table></div></div>
-<p class="zs-note">这个榜由 kworb 把各国 iTunes 名次折算成分数，每天出一期，和右上角的艺人榜是两个不同的榜。12/21 那期前 200 名里还没有《Enough》。</p></section>
-<section id="enough"><h2 class="zs-h2">《Enough》iTunes 名次走势</h2><span class="zs-ts" data-draw="ts" data-p="itunes">—</span>
-<div class="zs-tiles" data-draw="tiles"></div>
-<p class="zs-note">线越高名次越好，图最多显示最近 7 天。</p></section>
-<section id="knife-ww"><h2 class="zs-h2">《Edge of the Knife》全球 iTunes 单曲榜</h2><span class="zs-ts" data-song="Edge of the Knife" data-draw="wwts">—</span>
-<div class="zs-two" style="margin-top:12px"><div class="zs-card" id="knife-ww-card"><span class="zs-lab">当前名次</span><span class="zs-big">第 <span data-song="Edge of the Knife" data-draw="wv" data-f="rank">—</span></span><span class="zs-sub"><span data-song="Edge of the Knife" data-draw="wv" data-f="points">—</span> 分 · 上榜第 <span data-song="Edge of the Knife" data-draw="wv" data-f="days">—</span> 天</span>
-<div class="zs-spark" data-song="Edge of the Knife" data-draw="wwc"></div>
-<dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-song="Edge of the Knife" data-draw="wv" data-f="best7">—</span></dd><dt>历史最高</dt><dd><span data-song="Edge of the Knife" data-draw="wv" data-f="best">—</span></dd></dl></div>
-<div class="zs-card zs-shot" id="knife-ww-shot"><h3 class="zs-h3">前后各 5 首</h3><table class="zs-t"><thead><tr><th class="zs-n">名次</th><th>歌曲</th><th class="zs-n">分数</th></tr></thead><tbody data-song="Edge of the Knife" data-draw="wwn"></tbody></table></div></div></section>
-<section id="knife"><h2 class="zs-h2">《Edge of the Knife》iTunes 名次走势</h2><span class="zs-ts" data-draw="ts" data-p="itunes">—</span>
+<div class="zs-subtabs" role="tablist" aria-label="iTunes 歌曲"><button type="button" class="zs-btn zs-subtab" role="tab" id="sub-it-all" aria-controls="it-all" aria-selected="true" tabindex="0" data-sub="it-all">总览</button><button type="button" class="zs-btn zs-subtab" role="tab" id="sub-it-knife" aria-controls="it-knife" aria-selected="false" tabindex="-1" data-sub="it-knife">Edge of the Knife</button><button type="button" class="zs-btn zs-subtab" role="tab" id="sub-it-enough" aria-controls="it-enough" aria-selected="false" tabindex="-1" data-sub="it-enough">Enough</button><button type="button" class="zs-btn zs-subtab" role="tab" id="sub-it-other" aria-controls="it-other" aria-selected="false" tabindex="-1" data-sub="it-other">其他歌曲</button></div>
+<div class="zs-subpane" id="it-all" role="tabpanel" aria-labelledby="sub-it-all">
+<section><h2 class="zs-h2">周深全部歌曲的榜单名次</h2><span class="zs-ts" data-draw="ts" data-p="itunes_page">—</span>
+<p class="zs-lead" style="margin-top:8px">全球艺人榜第 <b data-draw="gv" data-f="current">—</b>，<b data-draw="gv" data-f="points">—</b> 分。<span data-draw="sumline"></span></p>
+<div class="zs-songs" data-draw="songcards"></div>
+<p class="zs-note">版式和数据来自 <a href="https://kworb.net/itunes/artist/zhoushen.html" target="_blank" rel="noopener">kworb 的周深总结页</a>，最新的歌排在最前。箭头是和 24 小时前相比；灰色的“另一版本”是同一首歌的另一个发行版本。子标签里的名次直接读各地榜单，更新时间不同，可能差几名。</p></section>
+</div>
+<div class="zs-subpane" id="it-knife" role="tabpanel" aria-labelledby="sub-it-knife" hidden>
+<section><h2 class="zs-h2">《Edge of the Knife》各地 iTunes 名次与走势</h2><span class="zs-ts" data-draw="ts" data-p="itunes">—</span>
+<p class="zs-lead" style="margin-top:8px">现在 <b data-song="Edge of the Knife" data-draw="count">—</b> 个地区上榜，其中 <b data-song="Edge of the Knife" data-draw="no1">—</b> 个第 1。</p>
 <div class="zs-tiles" data-song="Edge of the Knife" data-draw="tiles"></div>
 <p class="zs-note">线越高名次越好，图最多显示最近 7 天。</p></section>
+<section><h2 class="zs-h2">《Edge of the Knife》全球 iTunes 单曲榜</h2><span class="zs-ts" data-song="Edge of the Knife" data-draw="wwts">—</span>
+<div class="zs-two" style="margin-top:12px"><div class="zs-card"><span class="zs-lab">当前名次</span><span class="zs-big">第 <span data-song="Edge of the Knife" data-draw="wv" data-f="rank">—</span></span><span class="zs-sub"><span data-song="Edge of the Knife" data-draw="wv" data-f="points">—</span> 分 · 上榜第 <span data-song="Edge of the Knife" data-draw="wv" data-f="days">—</span> 天</span>
+<div class="zs-spark" data-song="Edge of the Knife" data-draw="wwc"></div>
+<dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-song="Edge of the Knife" data-draw="wv" data-f="best7">—</span></dd><dt>历史最高</dt><dd><span data-song="Edge of the Knife" data-draw="wv" data-f="best">—</span></dd></dl></div>
+<div class="zs-card zs-shot"><h3 class="zs-h3">前后各 5 首</h3><table class="zs-t"><thead><tr><th class="zs-n">名次</th><th>歌曲</th><th class="zs-n">分数</th></tr></thead><tbody data-song="Edge of the Knife" data-draw="wwn"></tbody></table></div></div>
+<p class="zs-note">这个榜由 kworb 把各国 iTunes 名次折算成分数，每天出一期，和“全球艺人榜”是两个不同的榜。</p></section>
+</div>
+<div class="zs-subpane" id="it-enough" role="tabpanel" aria-labelledby="sub-it-enough" hidden>
+<section><h2 class="zs-h2">《Enough》各地 iTunes 名次与走势</h2><span class="zs-ts" data-draw="ts" data-p="itunes">—</span>
+<p class="zs-lead" style="margin-top:8px">现在 <b data-song="Enough" data-draw="count">—</b> 个地区上榜，其中 <b data-song="Enough" data-draw="no1">—</b> 个第 1。</p>
+<div class="zs-tiles" data-song="Enough" data-draw="tiles"></div>
+<p class="zs-note">线越高名次越好，图最多显示最近 7 天。</p></section>
+<section><h2 class="zs-h2">《Enough》全球 iTunes 单曲榜</h2><span class="zs-ts" data-song="Enough" data-draw="wwts">—</span>
+<div class="zs-two" style="margin-top:12px"><div class="zs-card"><span class="zs-lab">当前名次</span><span class="zs-big">第 <span data-song="Enough" data-draw="wv" data-f="rank">—</span></span><span class="zs-sub"><span data-song="Enough" data-draw="wv" data-f="points">—</span> 分 · 上榜第 <span data-song="Enough" data-draw="wv" data-f="days">—</span> 天</span>
+<div class="zs-spark" data-song="Enough" data-draw="wwc"></div>
+<dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-song="Enough" data-draw="wv" data-f="best7">—</span></dd><dt>历史最高</dt><dd><span data-song="Enough" data-draw="wv" data-f="best">—</span></dd></dl></div>
+<div class="zs-card zs-shot"><h3 class="zs-h3">前后各 5 首</h3><table class="zs-t"><thead><tr><th class="zs-n">名次</th><th>歌曲</th><th class="zs-n">分数</th></tr></thead><tbody data-song="Enough" data-draw="wwn"></tbody></table></div></div>
+<p class="zs-note">这个榜由 kworb 把各国 iTunes 名次折算成分数，每天出一期，和“全球艺人榜”是两个不同的榜。12/21 那期前 200 名里还没有《Enough》。</p></section>
+</div>
+<div class="zs-subpane" id="it-other" role="tabpanel" aria-labelledby="sub-it-other" hidden>
 <section id="other"><h2 class="zs-h2">其他歌曲的 iTunes 名次</h2><span class="zs-ts" data-draw="ts" data-p="itunes">—</span>
 <div class="zs-wrap"><table class="zs-t"><thead><tr><th>歌曲</th><th>地区</th><th class=zs-n>当前</th><th class=zs-n>近 7 天最高</th><th class=zs-n>历史最高</th></tr></thead><tbody data-draw="others"></tbody></table></div></section>
+</div>
 </section>
 <section class="zs-pane" id="spotify" role="tabpanel" aria-labelledby="tab-spotify" hidden>
 <div class="zs-kpis"><div class="zs-card" id="enough-card"><a class="zs-go" href="https://open.spotify.com/track/6KWyejfVmbjzbH6EeR9AcM" target="_blank" rel="noopener">Spotify 单曲页 ↗</a><span class="zs-lab">新歌《Enough》累计播放</span><span class="zs-big"><span data-draw="es" data-f="streams">—</span></span>
