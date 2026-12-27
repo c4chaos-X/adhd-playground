@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="周深数据">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=f5b01633">
+<link rel="stylesheet" href="style.css?v=6afdcf16">
 </head>
 <body>
 <div class="zs">
@@ -49,9 +49,12 @@
 <p class="zs-note">尚未收录：网易云音乐、微博、抖音、小红书、Instagram、Billboard。</p>
 </section>
 <section class="zs-pane" id="highs" role="tabpanel" aria-labelledby="tab-highs" hidden>
-<section><h2 class="zs-h2">历史新高自动截图</h2>
-<p class="zs-note">每小时更新后，如果个人全球排名、两首新歌的全球 iTunes 榜或美国 iTunes 榜比看板以前记录的都好，就自动截下 kworb 的原页面，最新的在最前。图里只留前 3 名和周深前后各 5 名，中间用 ⋯ 省略，他那一行标黄。</p>
-<div class="zs-shots" data-draw="shotlist"></div></section>
+<section><h2 class="zs-h2">最新的历史新高</h2>
+<div class="zs-shots" data-draw="shotlist"></div>
+<p class="zs-note">个人全球排名、两首新歌的全球 iTunes 榜或美国 iTunes 榜创新高时（和看板自己的记录比），自动截下 kworb 的原页面。这里只放最新一次的，<a href="https://github.com/c4chaos-X/adhd-playground/tree/main/zhoushen/site/data/shots" target="_blank" rel="noopener">以前的截图都在这个文件夹里 ↗</a></p></section>
+<section><h2 class="zs-h2">手机通知</h2>
+<p class="zs-lead" id="push-state">创新高时，手机会收到一条通知。</p>
+<div class="zs-row"><button type="button" class="zs-btn" id="push-on">开启新高通知</button><button type="button" class="zs-btn" id="push-copy" hidden>复制通知码</button></div></section>
 </section>
 <section class="zs-pane" id="rank" role="tabpanel" aria-labelledby="tab-rank" hidden>
 <section id="rank-lists">
@@ -164,6 +167,6 @@
 </div>
 <noscript>这个页面需要打开 JavaScript 才能显示数据。</noscript>
 <script src="d3.min.js"></script>
-<script src="app.js?v=f5b01633"></script>
+<script src="app.js?v=6afdcf16"></script>
 </body>
 </html>

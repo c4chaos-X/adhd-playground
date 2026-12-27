@@ -9,6 +9,7 @@
 import argparse
 import base64
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -115,6 +116,7 @@ def main():
     if not jobs:
         print("没有新高")
         return 0
+    made = 0
     with Chrome() as c:
         c.call("Network.enable")
         c.call("Network.setBlockedURLs", urls=ADS)  # 不加载广告和统计
@@ -123,9 +125,13 @@ def main():
             try:
                 got = shoot(c, job, board.root / "shots")
                 board.save("shots.json", board.load("shots.json") + [got])
+                made += 1
                 print(f"新高，已截图：{what}")
             except Exception as e:  # 一张没截成不影响别的；名次还在新高时下个小时会再试
                 print(f"::warning::新高但没截成：{what}（{e}）")
+    if made and os.environ.get("GITHUB_OUTPUT"):  # 告诉后面的步骤：发布完要发手机通知
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write(f"new={made}\n")
     return 0
 
 

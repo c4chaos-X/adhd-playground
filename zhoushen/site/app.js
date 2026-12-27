@@ -71,7 +71,7 @@ const dash = (() => {
     setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
   };
   return {
-    colors: ['var(--series-1)', 'var(--series-2)'], data, start, save, redraw,
+    colors: ['var(--series-1)', 'var(--series-2)'], data, start, save, redraw, reload: load,
     list: id => lists[id] || {},
     calc: (id, c) => { calcs[id] = c; },
     draw: (name, fn) => { if (fn) draws.push({ name, fn }); else draws.filter(d => d.name === name).forEach(run); },
@@ -216,7 +216,8 @@ dash.draw('pick',sel=>{const g=ok('global_rank');sel.replaceChildren();if(!g)ret
 // 新高截图。手机上“保存图片”会打开系统的分享菜单，电脑上直接下载
 dash.draw('shotlist',box=>{const g=ok('shots');box.replaceChildren();if(!g){box.textContent='—';return;}
  if(!g.length){box.append(el('p','zs-off','还没有新高，创新高后截图会自动出现在这里。'));return;}
- [...g].sort((a,b)=>b.at.localeCompare(a.at)).forEach(s=>{const src='data/shots/'+encodeURIComponent(s.file),name=s.chart+(s.song?`《${s.song}》`:'')+` 第 ${num(s.rank)}`;
+ const end=Math.max(...g.map(s=>+new Date(s.at)));
+ g.filter(s=>end-new Date(s.at)<6e5).sort((a,b)=>b.at.localeCompare(a.at)).forEach(s=>{const src='data/shots/'+encodeURIComponent(s.file),name=s.chart+(s.song?`《${s.song}》`:'')+` 第 ${num(s.rank)}`;
   const c=el('div','zs-card'),a=el('a'),img=el('img'),b=el('button','zs-btn','保存图片'),r=el('div','zs-row');
   a.href=src;a.target='_blank';a.rel='noopener';img.src=src;img.alt='kworb 截图：周深 '+name;img.loading='lazy';a.append(img);b.type='button';
   b.onclick=async()=>{try{const q=await fetch(src);if(!q.ok)throw new Error(q.status);await dash.save({filename:s.file,data:await q.blob(),type:'image/png'});}catch(x){if(x&&x.name!=='AbortError')b.textContent='没存成，请长按图片保存';}};
@@ -239,5 +240,19 @@ if(location.hash)show(decodeURIComponent(location.hash.slice(1)),false);
 let before=null,subBefore=null;
 window.addEventListener('beforeprint',()=>{if(before==null){const p=panes().find(q=>!q.hidden);before=p?p.id:'';const q=subPanes().find(x=>!x.hidden);subBefore=q&&q.id;}subPanes().forEach(p=>{p.hidden=false;});panes().forEach(p=>{p.hidden=false;});});
 window.addEventListener('afterprint',()=>{if(before!=null){const b=before;before=null;if(subBefore)show(subBefore,false);if(b)show(b,false);}});
+
+// 手机通知：通知码要登记到 GitHub 之后才会真的收到
+const PUSH_KEY='BEb43te8Es7c9n3Nn1f6_PJ08r4X7AdS73ztOyFrNEANutAnXYhupPmZlk6ECAIzEPRGdii8yvgbxDnClUYa32s';
+(async()=>{const say=x=>{document.getElementById('push-state').textContent=x;},on=document.getElementById('push-on'),copy=document.getElementById('push-copy');
+ const ios=/iPhone|iPad/.test(navigator.userAgent);
+ navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='highs'){show('highs',true);dash.reload();}});
+ if(!('serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window)){on.hidden=true;say(ios?'请从手机桌面的“周深数据”图标打开，再来这里开启通知（需要 iOS 16.4 或更新的系统）。':'这个浏览器不支持通知，请用手机桌面上的图标打开。');return;}
+ let code='';const ready=s=>{code=s.endpoint;on.hidden=true;copy.hidden=false;say('这台手机已允许通知。第一次开启时，还要点“复制通知码”，发给 Claude 登记，之后才会收到。');};
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(code);copy.textContent='已复制';}catch(x){say('没能自动复制，请长按选中下面这段：'+code);}};
+ on.onclick=async()=>{on.disabled=true;try{if(await Notification.requestPermission()!=='granted'){say('手机没有允许通知。请到手机的“设置 → 通知 → 周深数据”里打开，再回来点一次。');return;}
+  const reg=await navigator.serviceWorker.ready;const key=Uint8Array.from(atob(PUSH_KEY.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  ready(await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key}));}catch(x){console.error(x);say('没有开启成功，请关掉重开网页再试一次。');}finally{on.disabled=false;}};
+ try{const reg=await navigator.serviceWorker.register('sw.js');const s=await reg.pushManager.getSubscription();if(s&&Notification.permission==='granted')ready(s);}catch(x){console.error(x);}
+})();
 
 dash.start();

@@ -20,6 +20,10 @@ on:
         description: "备用：手动填《Enough》Spotify 累计播放量（平时留空）"
         required: false
         type: string
+      push_test:
+        description: "给登记过的手机发一条测试通知"
+        type: boolean
+        default: false
       only:
         description: "只读这些平台，逗号分隔（平时留空，表示全部）"
         required: false
@@ -36,6 +40,8 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      new: ${{ steps.shots.outputs.new }}
     permissions:
       contents: write
       actions: read
@@ -53,6 +59,7 @@ jobs:
         env:
           ONLY: ${{ inputs.only }}
       - name: 名次创新高时自动截图
+        id: shots
         continue-on-error: true
         run: |
           [ "$(python3 zhoushen/shots.py --pending)" = "yes" ] || { echo "没有新高"; exit 0; }
@@ -110,3 +117,16 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # 网页发布好以后再通知，这样点开就能看到新截图
+  notify:
+    needs: [update, deploy]
+    if: needs.update.outputs.new != '' || inputs.push_test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 zhoushen/push.py
+        env:
+          PUSH_KEY: ${{ secrets.PUSH_KEY }}
+          PUSH_PHONES: ${{ secrets.PUSH_PHONES }}
