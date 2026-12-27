@@ -3,7 +3,7 @@ color-scheme:light dark;
 --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
 --serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",Georgia,serif;
 --color-bg:#f6f8fb;--color-panel:#fff;--color-fg:#16233a;--color-fg-muted:#586780;--color-border-line:#dbe2ec;--color-warn:#a8480a;
---series-1:#2563b8;--series-2:#e08a2e;
+--plays-before:#a9c9f0;--plays-new:#1b4f9c;--series-1:#2563b8;--series-2:#e08a2e;
 --cds-chart-axis:#c3cddb;--cds-chart-reference:#8593a8;--cds-text-secondary:var(--color-fg-muted);
 --cds-surface-popover:#fff;--cds-border:var(--color-border-line);--cds-shadow-popover:0 4px 16px rgb(22 35 58/.14);
 --cds-radius:10px;--cds-pad-lg:16px;--cds-font-weight-medium:600;
@@ -11,7 +11,7 @@ color-scheme:light dark;
 }
 @media (prefers-color-scheme:dark){:root{
 --color-bg:#0d1524;--color-panel:#152036;--color-fg:#e8eef8;--color-fg-muted:#9dacc4;--color-border-line:#2a3853;--color-warn:#f0a35e;
---series-1:#6ea8f5;--series-2:#efa64f;--cds-chart-axis:#3a4a68;--cds-chart-reference:#7688a5;--cds-surface-popover:#1d2a44;--cds-shadow-popover:0 4px 16px rgb(0 0 0/.5);
+--plays-before:#b3d0f5;--plays-new:#3d7bd9;--series-1:#6ea8f5;--series-2:#efa64f;--cds-chart-axis:#3a4a68;--cds-chart-reference:#7688a5;--cds-surface-popover:#1d2a44;--cds-shadow-popover:0 4px 16px rgb(0 0 0/.5);
 }}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -87,6 +87,7 @@ body>.zs{max-width:1120px;margin:0 auto}
 .zs-mv{margin-left:auto;white-space:nowrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 .zs-jump{appearance:none;background:none;border:0;padding:4px 0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .zs-note a{color:inherit}
+details>summary{cursor:pointer;color:var(--color-fg-muted);padding:6px 0}
 .zs-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px;margin-top:12px;align-items:start}
 .zs-shots>*{min-width:0}
 .zs-shots img{display:block;width:100%;height:auto;margin-top:10px;border:1px solid var(--color-border-line);border-radius:6px;background:#fff}

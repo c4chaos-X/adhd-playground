@@ -212,10 +212,10 @@ def best_of(points, since=None):
     return min(vals) if vals else None
 
 
-def spotify_slot(now):
-    """最近一次过去的美东 16:10。Spotify 每天约美东 16 点公布新的播放量。"""
+def spotify_slot(now, hour=16, minute=10):
+    """最近一次过去的美东 16:10（或指定的钟点）。Spotify 每天约美东 16 点公布新的播放量。"""
     t = now.astimezone(ZoneInfo("America/New_York"))
-    slot = t.replace(hour=16, minute=10, second=0, microsecond=0)
+    slot = t.replace(hour=hour, minute=minute, second=0, microsecond=0)
     return iso(slot if t >= slot else slot - timedelta(days=1))
 
 
@@ -517,8 +517,10 @@ class Board:
         return self._spotify_read
 
     def spotify_artist(self):
-        """热门前 10 首的累计播放。每天美东 16:10 后读；读到新数字之前每小时再试。"""
-        if max(r["at"] for r in self.load("song_history.json")) >= spotify_slot(datetime.now(UTC)):
+        """热门前 10 首的名单和累计播放。每天美东 16:10 后读，读到新数字之前每小时再试；美东 11:10 那次定时（通常 12 点前后才真正跑起来）也读一次，看名单有没有变。"""
+        now = datetime.now(UTC)
+        read = next(p for p in self.load("platforms.json") if p["id"] == "spotify_artist")["captured"] or ""
+        if max(r["at"] for r in self.load("song_history.json")) >= spotify_slot(now) and read >= spotify_slot(now, 11, 10):
             return None
         rows = self._pages()[0]
         if len(rows) < 10:
@@ -657,7 +659,7 @@ class Board:
             mine = sorted((v[2][k][0], chart) for chart, v in charts.items() for k in v[2] if plain(k) == plain(song))
             lines.append(f"《{song}》" + ("、".join(f"{chart}第 {n}" for n, chart in mine) if mine else "不在查到的名次内"))
         total = sum(len(v[2]) for v in charts.values())
-        return max(set(dates), key=dates.count), f"{'；'.join(lines)}；周深的歌共 {total} 个上榜名次" + missing(bad)
+        return max(dates), f"{'；'.join(lines)}；周深的歌共 {total} 个上榜名次" + missing(bad)
 
     def qq(self):
         def one(name, n):
@@ -709,6 +711,54 @@ class Board:
             return d["pub"], len(rows), songs
         return self._record("酷我音乐", *many([(k, lambda n=n: one(n)) for k, n in KUWO_CHARTS.items()], "酷我榜单"))
 
+    def _uni_songs(self, rows, when):
+        """两首新歌在由你榜每一期的名次、总分和五项分项得分：本周是实时的，往期是最终成绩。"""
+        kept = self.load("uni_songs.json")
+        for song in NEW:
+            x = next((x for x in rows if by_me(x["singerName"]) and plain(x["songName"]) == plain(song)), None)
+            one = kept.setdefault(song, {"issues": []})
+            if x:
+                one.update(id=x["uniTrackId"], qq=int(x["songId"]))
+            if "id" not in one:
+                continue
+            try:
+                got = json.loads(get(f"https://yobang.tencentmusic.com/unichartsapi/v1/songs/{one['id']}/charts_detail")[0])["data"]
+                new = [{"issue": i["chartsIssue"], "from": i["chartsIssueStartTime"], "to": i["chartsIssueEndTime"], "live": bool(i["dynamic"]),
+                        "rank": i["curRank"], "score": float(i["uniIndex"]), "parts": {c["name"]: float(c["index"] or 0) for c in i["classifyIndices"]},
+                        "at": iso(when) if i["dynamic"] else None} for i in got if i.get("curRank") and i.get("uniIndex")]
+            except Exception as e:  # 分项读不到时保留旧的，不影响榜单名次
+                print(f"    由你榜《{song}》分项：{e}")
+                continue
+            fresh = {i["issue"] for i in new}
+            one["issues"] = sorted(new + [i for i in one["issues"] if i["issue"] not in fresh], key=lambda i: i["issue"], reverse=True)
+        self.save("uni_songs.json", kept)
+
+    def qq_fav(self):
+        """两首新歌的 QQ音乐收藏量。QQ音乐的公开分享页只给到“20w+”这样的约数。"""
+        ids = {s: v["qq"] for s, v in self.load("uni_songs.json").items() if "qq" in v}
+        if not ids:
+            raise Skip("还不知道歌曲编号")
+        ask = {"comm": {"ct": 24, "cv": 0}, "f": {"module": "music.musicasset.SongFavRead", "method": "GetSongFansNumberById",
+                                                  "param": {"v_songId": list(ids.values())}}}
+        shown = json.loads(get("https://u.y.qq.com/cgi-bin/musicu.fcg?data=" + urllib.parse.quote(json.dumps(ask)))[0])["f"]["data"]["m_show"]
+        log, now, lines = self.load("qq_favs.json"), iso(datetime.now(UTC)), []
+        for song, i in ids.items():
+            m = re.fullmatch(r"(\d+(?:\.\d+)?)(w|亿)?(\+?)", shown.get(str(i)) or "")
+            if not m:
+                continue
+            n = round(float(m.group(1)) * {"w": 10**4, "亿": 10**8}.get(m.group(2), 1))
+            text_ = m.group(1) + {"w": " 万", "亿": " 亿"}.get(m.group(2), "") + m.group(3)
+            last = next((r for r in reversed(log) if r["song"] == song), None)
+            if last and last["n"] == n:
+                last["seen"] = now
+            else:
+                log.append({"song": song, "n": n, "show": text_, "at": now, "seen": now})
+            lines.append(f"《{song}》{text_}")
+        if not lines:
+            raise Skip("没有读到收藏量")
+        self.save("qq_favs.json", log)
+        return now, "；".join(lines)
+
     def uni(self):
         """腾讯音乐由你榜，本周实时榜。"""
         d = json.loads(get("https://yobang.tencentmusic.com/unichartsapi/v1/songs/charts/dynamic?offset=0&limit=200&platform=website")[0])["data"]
@@ -720,6 +770,7 @@ class Board:
         for x in rows:
             if by_me(x["singerName"]):
                 songs.setdefault(x["songName"], (x["rank"], float(x["uniIndex"])))
+        self._uni_songs(rows, when)
         self._record("由你榜", {"周榜（实时）": (when.date().isoformat(), len(rows), songs)}, [])
         named = {plain(k): v for k, v in songs.items()}
         top = "；".join(f"《{s}》第 {named[plain(s)][0]}，{named[plain(s)][1]:.2f} 分" if plain(s) in named
@@ -728,7 +779,7 @@ class Board:
 
 
 AUTO = ["global_rank", "itunes_page", "itunes", "itunes_ww", "spotify_daily", "spotify_weekly", "spotify_listeners",
-        "apple", "shazam", "spotify_artist", "spotify_track", "spotify_knife", "youtube", "ytmusic", "qq", "kugou", "kuwo", "uni"]
+        "apple", "shazam", "spotify_artist", "spotify_track", "spotify_knife", "youtube", "ytmusic", "qq", "kugou", "kuwo", "uni", "qq_fav"]
 
 
 def main():

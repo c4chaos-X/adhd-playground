@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="周深数据">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=6afdcf16">
+<link rel="stylesheet" href="style.css?v=3590b73f">
 </head>
 <body>
 <div class="zs">
@@ -133,7 +133,7 @@
 <p class="zs-note">这里只统计各地前 200 名。台湾的历史最高来自 kworb 的周深榜单历史页。</p></section>
 <section id="spotify-top"><h2 class="zs-h2">Spotify 热门前 10 首</h2><span class="zs-ts" data-draw="ts" data-p="spotify_artist">—</span>
 <div class="zs-wrap"><table class="zs-t"><thead><tr><th class=zs-n>#</th><th>歌曲</th><th class=zs-n>累计播放</th><th class=zs-n>近 7 天新增</th><th class=zs-n>10/28 以来日均</th></tr></thead><tbody data-draw="songs"></tbody></table></div>
-<p class="zs-note">顺序是 Spotify 自己排的热门顺序，不是按播放量。近 7 天新增要记录满 7 天才有。播放量每天美东 16:10 左右读取一次。</p></section>
+<p class="zs-note">顺序是 Spotify 自己排的热门顺序，不是按播放量。近 7 天新增要记录满 7 天才有。每天美东中午 12 点前后和 16:10 左右各读一次；播放量一般下午才会变。</p></section>
 </section>
 <section class="zs-pane" id="apple" role="tabpanel" aria-labelledby="tab-apple" hidden>
 <section id="apple-charts"><h2 class="zs-h2">Apple Music 歌曲榜</h2><span class="zs-ts" data-draw="ts" data-p="apple">—</span>
@@ -155,18 +155,26 @@
 <p class="zs-note">播放量优先取精确数，读不到时用页面显示的约数。官方频道只列播放较高的几支，不是全部视频。</p></section>
 </section>
 <section class="zs-pane" id="tme" role="tabpanel" aria-labelledby="tab-tme" hidden>
-<p class="zs-lead">“官网榜单”每小时从平台直接读取。“首发时的报道”来自媒体和歌迷截图，没能在平台上直接核对，也不再更新，引用前请再确认。</p>
-<section id="tme-qq"><h2 class="zs-h2">QQ音乐</h2><span class="zs-ts" data-draw="ts" data-p="qq">—</span><div class="zs-wrap"><table class="zs-t"><thead><tr><th>官网榜单</th><th>歌曲</th><th class="zs-n">当前</th><th class="zs-n">近 7 天最高</th><th class="zs-n">历史最高</th><th>榜单日期</th></tr></thead><tbody data-draw="oqq"></tbody></table></div><div class="zs-wrap"><table class="zs-t"><thead><tr><th>首发时的报道（《Enough》）</th><th>成绩</th><th>截至（北京）</th><th>来源</th></tr></thead><tbody data-draw="dqq"></tbody></table></div>
+<section id="tme-uni"><h2 class="zs-h2">腾讯音乐由你榜</h2><span class="zs-ts" data-draw="ts" data-p="uni">—</span>
+<div data-draw="unisongs"></div>
+<p class="zs-note">本周这一期是实时成绩，官网每十几分钟更新，看板每小时读一次，周日结束后定下最终成绩。总分由官网按五项加权：播放热度 35%、传播度 20%、推荐度 20%、畅销度 15%、喜好度（收藏和下载）10%。传播度和喜好度，官网接口目前给出的都是 0，照原样显示。</p>
+<h3 class="zs-h3" style="margin-top:16px">周深的其他歌曲（本周实时，前 200 名）</h3>
+<div class="zs-wrap"><table class="zs-t"><thead><tr><th>歌曲</th><th class="zs-n">当前</th><th class="zs-n">近 7 天最高</th><th class="zs-n">历史最高</th></tr></thead><tbody data-draw="uniother"></tbody></table></div></section>
+<section id="tme-fav"><h2 class="zs-h2">QQ音乐收藏量</h2><span class="zs-ts" data-draw="ts" data-p="qq_fav">—</span>
+<div class="zs-kpis" style="margin-top:12px" data-draw="favs"></div>
+<p class="zs-note">QQ音乐对外只公开“几万+”这样的约数。总播放量只在 QQ音乐 App 里显示，网页上没有，所以这里没有；可以参考上面由你榜的“播放热度”。</p></section>
+<section id="tme-qq"><h2 class="zs-h2">QQ音乐</h2><span class="zs-ts" data-draw="ts" data-p="qq">—</span><div class="zs-wrap"><table class="zs-t"><thead><tr><th>官网榜单</th><th>歌曲</th><th class="zs-n">当前</th><th class="zs-n">近 7 天最高</th><th class="zs-n">历史最高</th><th>榜单日期</th></tr></thead><tbody data-draw="oqq"></tbody></table></div>
 <p class="zs-note">没登录时，官网每个榜只显示前 20 名，“前 20 名外”不等于没有上榜。掉出查询范围满 7 天的歌不再列出。</p></section>
-<section id="tme-kugou"><h2 class="zs-h2">酷狗音乐</h2><span class="zs-ts" data-draw="ts" data-p="kugou">—</span><div class="zs-wrap"><table class="zs-t"><thead><tr><th>官网榜单</th><th>歌曲</th><th class="zs-n">当前</th><th class="zs-n">近 7 天最高</th><th class="zs-n">历史最高</th><th>榜单日期</th></tr></thead><tbody data-draw="okg"></tbody></table></div><div class="zs-wrap"><table class="zs-t"><thead><tr><th>首发时的报道（《Enough》）</th><th>成绩</th><th>截至（北京）</th><th>来源</th></tr></thead><tbody data-draw="dkg"></tbody></table></div>
+<section id="tme-kugou"><h2 class="zs-h2">酷狗音乐</h2><span class="zs-ts" data-draw="ts" data-p="kugou">—</span><div class="zs-wrap"><table class="zs-t"><thead><tr><th>官网榜单</th><th>歌曲</th><th class="zs-n">当前</th><th class="zs-n">近 7 天最高</th><th class="zs-n">历史最高</th><th>榜单日期</th></tr></thead><tbody data-draw="okg"></tbody></table></div>
 <p class="zs-note">每个榜最多查前 110 名。</p></section>
 <section id="tme-kuwo"><h2 class="zs-h2">酷我音乐</h2><span class="zs-ts" data-draw="ts" data-p="kuwo">—</span><div class="zs-wrap"><table class="zs-t"><thead><tr><th>官网榜单</th><th>歌曲</th><th class="zs-n">当前</th><th class="zs-n">近 7 天最高</th><th class="zs-n">历史最高</th><th>榜单日期</th></tr></thead><tbody data-draw="okw"></tbody></table></div>
 <p class="zs-note">每个榜查前 100 到 300 名。</p></section>
-<section id="tme-uni"><h2 class="zs-h2">腾讯音乐由你榜</h2><span class="zs-ts" data-draw="ts" data-p="uni">—</span><div class="zs-wrap"><table class="zs-t"><thead><tr><th>官网榜单（前 200 名）</th><th>歌曲</th><th class="zs-n">当前</th><th class="zs-n">近 7 天最高</th><th class="zs-n">历史最高</th><th>榜单日期</th></tr></thead><tbody data-draw="oun"></tbody></table></div><div class="zs-wrap"><table class="zs-t"><thead><tr><th>首发时的报道（《Enough》）</th><th>成绩</th><th>截至（北京）</th><th>来源</th></tr></thead><tbody data-draw="dun"></tbody></table></div></section>
+<section id="tme-old"><details><summary>首发时的旧报道（《Enough》，停在 12/22，不再更新）</summary>
+<p class="zs-note">来自媒体和歌迷截图，没能在平台上直接核对，引用前请再确认。</p><div class="zs-wrap"><table class="zs-t"><thead><tr><th>QQ音乐</th><th>成绩</th><th>截至（北京）</th><th>来源</th></tr></thead><tbody data-draw="dqq"></tbody></table></div><div class="zs-wrap"><table class="zs-t"><thead><tr><th>酷狗音乐</th><th>成绩</th><th>截至（北京）</th><th>来源</th></tr></thead><tbody data-draw="dkg"></tbody></table></div><div class="zs-wrap"><table class="zs-t"><thead><tr><th>由你榜</th><th>成绩</th><th>截至（北京）</th><th>来源</th></tr></thead><tbody data-draw="dun"></tbody></table></div></details></section>
 </section>
 </div>
 <noscript>这个页面需要打开 JavaScript 才能显示数据。</noscript>
 <script src="d3.min.js"></script>
-<script src="app.js?v=6afdcf16"></script>
+<script src="app.js?v=3590b73f"></script>
 </body>
 </html>
