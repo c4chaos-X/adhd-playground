@@ -30,6 +30,7 @@ BASE = "https://kworb.net/"
 UA = "Mozilla/5.0 (compatible; hourly-chart-reader/1.0)"
 SPOTIFY_ID = "0BezPR1Hn38i8qShQKunSD"
 ENOUGH, KNIFE = NEW = ["Enough", "Edge of the Knife"]  # 重点跟踪的新歌
+POSTER_FIRST = {ENOUGH: "2026-12-21", KNIFE: "2026-12-26"}  # 海报上 Day 1 是哪天（Spotify 上线日，UTC），和 app.js 的 TRACKS 一致
 ME = re.compile(r"zhou shen|周深|週深", re.I)
 UTC = timezone.utc
 
@@ -542,7 +543,18 @@ class Board:
                 hist.append({"song": song, "at": at, "streams": n})
         self.save("song_history.json", hist)
         self.save("spotify_top.json", top)
+        self._popular(top)
         return at, "热门前 10 首累计播放量"
+
+    def _popular(self, top):
+        """海报用：新歌哪天第一次进前 10、最高到过第几。日期按海报的统计日算，也就是读到那天（UTC）的前一天。"""
+        log = self.load("popular.json")
+        for r in top:
+            if r["song"] in POSTER_FIRST:
+                day = max((datetime.now(UTC) - timedelta(days=1)).strftime("%Y-%m-%d"), POSTER_FIRST[r["song"]])
+                h = log.setdefault(r["song"], {"first": day, "best": r["position"]})
+                h["best"] = min(h["best"], r["position"])
+        self.save("popular.json", log)
 
     def spotify_track(self):
         """《Enough》的累计播放。读取时间同上；手动填过当天的数字也算读到。"""
