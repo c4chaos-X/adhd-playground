@@ -283,7 +283,7 @@ async function drawPoster(d){
  const sl=t=>t.replace(/-/g,'/'),next=new Date(+new Date(d.last)+864e5).toISOString().slice(0,10);
  ['数据来源 Spotify',`数据更新时间 ${sl(next)} 16:00（美东）`,`统计时间 ${sl(d.last)}（UTC）`].forEach((t,i)=>text(t.replace(/）$/,')').replace('（',' ('),R,1851+i*44,28,TXT,{color:SUB,align:'right'}));
  // 水印：斜着铺满整张
- g.save();g.translate(750,1000);g.rotate(-Math.PI/6);g.font=`500 34px ${TXT}`;g.textAlign='center';g.fillStyle='rgba(255,255,255,.5)';
+ g.save();g.translate(750,1000);g.rotate(-Math.PI/6);g.font=`500 34px ${TXT}`;g.textAlign='center';g.fillStyle='rgba(255,255,255,.25)';
  for(let r=-9;r<=9;r++)for(let k=-5;k<=5;k++)g.fillText('RicePot',k*300+(r%2?150:0),r*150);g.restore();
  later.forEach(f=>f());
  return new Promise((yes,no)=>c.toBlob(b=>b?yes(b):no(new Error('blob')),'image/png'));}
