@@ -1,0 +1,44 @@
+name: 周深数据看板 Spotify 16:10
+
+# GitHub 的定时任务常晚 20 到 60 分钟才开始。所以这里提前启动，等到美东 16:10 整，
+# 再让“周深数据看板 (hourly)”只读一次 Spotify 播放量。没读到新数字时，每小时的任务会接着再试。
+on:
+  schedule:
+    # 两次启动互为备份，冬夏令时都来得及；第二次启动时如果已经读过就直接结束
+    - cron: "40 18 * * *"
+    - cron: "40 19 * * *"
+  workflow_dispatch:
+    inputs:
+      now:
+        description: "不等 16:10，马上读一次"
+        type: boolean
+        default: false
+
+permissions:
+  actions: write
+
+concurrency:
+  group: zhoushen-spotify
+  cancel-in-progress: false
+
+jobs:
+  wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - name: 等到美东 16:10，然后读取
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOW: ${{ inputs.now }}
+        run: |
+          if [ "$NOW" != "true" ]; then
+            left=$(( $(TZ=America/New_York date -d '16:10' +%s) - $(date +%s) ))
+            if [ "$left" -le 0 ]; then
+              echo "已经过了 16:10，不用再等"
+              exit 0
+            fi
+            echo "还有 $left 秒到美东 16:10"
+            sleep "$left"
+          fi
+          TZ=America/New_York date
+          gh workflow run zhoushen.yml -R "$GITHUB_REPOSITORY" --ref main -f only=spotify_artist,spotify_track,spotify_knife
