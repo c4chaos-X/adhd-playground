@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="周深数据">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=39efa3ec">
+<link rel="stylesheet" href="style.css?v=b932e1b0">
 </head>
 <body>
 <div class="zs">
@@ -102,23 +102,20 @@
 </div>
 </section>
 <section class="zs-pane" id="spotify" role="tabpanel" aria-labelledby="tab-spotify" hidden>
-<div class="zs-kpis"><div class="zs-card" id="enough-card"><a class="zs-go" href="https://open.spotify.com/track/6KWyejfVmbjzbH6EeR9AcM" target="_blank" rel="noopener">Spotify 单曲页 ↗</a><span class="zs-lab">新歌《Enough》累计播放</span><span class="zs-big"><span data-draw="es" data-f="streams">—</span></span>
-<span class="zs-sub"><span data-draw="es" data-f="day">—</span> 当天新增 <span data-draw="es" data-f="gain">—</span></span>
-<div class="zs-spark" data-draw="esc"></div>
-<span class="zs-ts" data-draw="ts" data-p="spotify_track">—</span></div>
-<div class="zs-card" id="knife-card"><a class="zs-go" data-draw="knifelink" href="https://open.spotify.com/artist/0BezPR1Hn38i8qShQKunSD" target="_blank" rel="noopener">Spotify 页面 ↗</a><span class="zs-lab">新歌《Edge of the Knife》累计播放</span><span class="zs-big"><span data-song="Edge of the Knife" data-draw="es" data-f="streams">—</span></span>
+<div class="zs-subtabs" role="tablist" aria-label="Spotify 歌曲"><button type="button" class="zs-btn zs-subtab" role="tab" id="sub-sp-all" aria-controls="sp-all" aria-selected="true" tabindex="0" data-sub="sp-all">总览</button><button type="button" class="zs-btn zs-subtab" role="tab" id="sub-sp-knife" aria-controls="sp-knife" aria-selected="false" tabindex="-1" data-sub="sp-knife">Edge of the Knife</button><button type="button" class="zs-btn zs-subtab" role="tab" id="sub-sp-enough" aria-controls="sp-enough" aria-selected="false" tabindex="-1" data-sub="sp-enough">Enough</button></div>
+<div class="zs-subpane" id="sp-all" role="tabpanel" aria-labelledby="sub-sp-all">
+<div class="zs-kpis"><div class="zs-card" id="knife-card"><a class="zs-go" data-draw="knifelink" href="https://open.spotify.com/artist/0BezPR1Hn38i8qShQKunSD" target="_blank" rel="noopener">Spotify 页面 ↗</a><span class="zs-lab">新歌《Edge of the Knife》累计播放</span><span class="zs-big"><span data-song="Edge of the Knife" data-draw="es" data-f="streams">—</span></span>
 <span class="zs-sub"><span data-song="Edge of the Knife" data-draw="es" data-f="day">—</span> 当天新增 <span data-song="Edge of the Knife" data-draw="es" data-f="gain">—</span></span>
 <div class="zs-spark" data-song="Edge of the Knife" data-draw="esc"></div>
-<span class="zs-ts" data-draw="ts" data-p="spotify_knife">—</span></div>
+<span class="zs-ts" data-draw="ts" data-p="spotify_knife">—</span><button type="button" class="zs-jump" data-go="sp-knife">看每天明细 ›</button></div>
+<div class="zs-card" id="enough-card"><a class="zs-go" href="https://open.spotify.com/track/6KWyejfVmbjzbH6EeR9AcM" target="_blank" rel="noopener">Spotify 单曲页 ↗</a><span class="zs-lab">新歌《Enough》累计播放</span><span class="zs-big"><span data-draw="es" data-f="streams">—</span></span>
+<span class="zs-sub"><span data-draw="es" data-f="day">—</span> 当天新增 <span data-draw="es" data-f="gain">—</span></span>
+<div class="zs-spark" data-draw="esc"></div>
+<span class="zs-ts" data-draw="ts" data-p="spotify_track">—</span><button type="button" class="zs-jump" data-go="sp-enough">看每天明细 ›</button></div>
 <div class="zs-card" id="kpi2-spotify_listeners"><span class="zs-lab">Spotify 月听众</span><span class="zs-big"><span data-draw="kv" data-s="spotify_listeners" data-f="current">—</span></span>
 <div class="zs-spark" data-draw="kspark" data-s="spotify_listeners"></div>
 <dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-draw="kv" data-s="spotify_listeners" data-f="high7">—</span></dd><dt>近 7 天最低</dt><dd><span data-draw="kv" data-s="spotify_listeners" data-f="low7">—</span></dd><dt>历史最高</dt><dd><span data-draw="kv" data-s="spotify_listeners" data-f="best">—</span></dd></dl>
 <span class="zs-sub" data-draw="kv" data-s="spotify_listeners" data-f="note">—</span><span class="zs-ts" data-draw="ts" data-p="spotify_listeners">—</span></div></div>
-<section id="enough-streams"><h2 class="zs-h2">《Enough》每天播放明细</h2>
-<div class="zs-wrap"><table class="zs-t"><thead><tr><th>日期</th><th class="zs-n">当天新增</th><th class="zs-n">累计播放</th><th>来源</th></tr></thead><tbody data-draw="esl"></tbody></table></div>
-<p class="zs-note">上面的图里，柱子总高是到那天为止的总播放量，顶上那段是当天新增。Spotify 只公开累计播放；当天新增是两次累计相减，中间漏掉的日子会算进下一次的新增里。Spotify 每天约美东 16:00 更新一次，看板在 16:10 左右读取；还没更新就每小时再试，读到新数字为止。12/21 的累计来自第三方网站 MyStreamCount，只含上线后的几个小时。</p></section>
-<section id="knife-streams"><h2 class="zs-h2">《Edge of the Knife》每天播放明细</h2>
-<div class="zs-wrap"><table class="zs-t"><thead><tr><th>日期</th><th class="zs-n">当天新增</th><th class="zs-n">累计播放</th><th>来源</th></tr></thead><tbody data-draw="ksl"></tbody></table></div></section>
 <section id="spotify-charts"><h2 class="zs-h2">Spotify 榜单</h2><span class="zs-ts" data-draw="ts" data-p="spotify_daily">—</span>
 <p class="zs-lead" data-draw="spsum">—</p>
 <div class="zs-wrap"><table class="zs-t"><thead><tr><th>地区</th><th>日榜</th><th>周榜</th><th>近 7 天最高</th><th>历史最高</th></tr></thead><tbody data-draw="spc"></tbody></table></div>
@@ -126,6 +123,35 @@
 <section id="spotify-top"><h2 class="zs-h2">Spotify 热门前 10 首</h2><span class="zs-ts" data-draw="ts" data-p="spotify_artist">—</span>
 <div class="zs-wrap"><table class="zs-t"><thead><tr><th class=zs-n>#</th><th>歌曲</th><th class=zs-n>累计播放</th><th class=zs-n>近 7 天新增</th><th class=zs-n>10/28 以来日均</th></tr></thead><tbody data-draw="songs"></tbody></table></div>
 <p class="zs-note">顺序是 Spotify 自己排的热门顺序，不是按播放量。近 7 天新增要记录满 7 天才有。播放量每天美东 16:10 左右读取一次。</p></section>
+</div>
+<div class="zs-subpane" id="sp-knife" role="tabpanel" aria-labelledby="sub-sp-knife" hidden>
+<section><h2 class="zs-h2">《Edge of the Knife》Spotify 播放量</h2><span class="zs-ts" data-draw="ts" data-p="spotify_knife">—</span>
+<p class="zs-lead" style="margin-top:8px" data-song="Edge of the Knife" data-draw="playline">—</p>
+<a class="zs-go" data-draw="knifelink" href="https://open.spotify.com/artist/0BezPR1Hn38i8qShQKunSD" target="_blank" rel="noopener">Spotify 页面 ↗</a>
+<div class="zs-two" style="margin-top:12px"><div class="zs-card"><h3 class="zs-h3">每日新增播放</h3><div class="zs-spark" data-song="Edge of the Knife" data-draw="bars" data-f="gain"></div></div>
+<div class="zs-card"><h3 class="zs-h3">累计播放</h3><div class="zs-spark" data-song="Edge of the Knife" data-draw="bars" data-f="streams"></div></div></div>
+<p class="zs-note">图最多显示最近 30 天，点一下柱子能看那天的数字；天数多时只标最新和最高。</p></section>
+<section><h2 class="zs-h2">每天播放明细</h2>
+<div class="zs-wrap"><table class="zs-t"><thead><tr><th>日期</th><th class="zs-n">当天新增</th><th class="zs-n">累计播放</th><th>来源</th></tr></thead><tbody data-draw="ksl"></tbody></table></div>
+<p class="zs-note">Spotify 只公开累计播放；当天新增是两次累计相减，中间漏掉的日子会算进下一次的新增里。Spotify 每天约美东 16:00 更新前一天的数字，看板在 16:10 之后读取；还没更新就每小时再试。</p></section>
+<section><h2 class="zs-h2">《Edge of the Knife》Spotify 榜单名次</h2><span class="zs-ts" data-draw="ts" data-p="spotify_daily">—</span>
+<div class="zs-wrap"><table class="zs-t"><thead><tr><th>地区</th><th class="zs-n">日榜</th><th class="zs-n">周榜</th><th class="zs-n">历史最高</th></tr></thead><tbody data-song="Edge of the Knife" data-draw="spsong"></tbody></table></div>
+<p class="zs-note">查全球和 11 个地区的前 200 名，只列上过榜的地区。</p></section>
+</div>
+<div class="zs-subpane" id="sp-enough" role="tabpanel" aria-labelledby="sub-sp-enough" hidden>
+<section><h2 class="zs-h2">《Enough》Spotify 播放量</h2><span class="zs-ts" data-draw="ts" data-p="spotify_track">—</span>
+<p class="zs-lead" style="margin-top:8px" data-song="Enough" data-draw="playline">—</p>
+<a class="zs-go" href="https://open.spotify.com/track/6KWyejfVmbjzbH6EeR9AcM" target="_blank" rel="noopener">Spotify 单曲页 ↗</a>
+<div class="zs-two" style="margin-top:12px"><div class="zs-card"><h3 class="zs-h3">每日新增播放</h3><div class="zs-spark" data-song="Enough" data-draw="bars" data-f="gain"></div></div>
+<div class="zs-card"><h3 class="zs-h3">累计播放</h3><div class="zs-spark" data-song="Enough" data-draw="bars" data-f="streams"></div></div></div>
+<p class="zs-note">图最多显示最近 30 天，点一下柱子能看那天的数字；天数多时只标最新和最高。</p></section>
+<section><h2 class="zs-h2">每天播放明细</h2>
+<div class="zs-wrap"><table class="zs-t"><thead><tr><th>日期</th><th class="zs-n">当天新增</th><th class="zs-n">累计播放</th><th>来源</th></tr></thead><tbody data-draw="esl"></tbody></table></div>
+<p class="zs-note">Spotify 只公开累计播放；当天新增是两次累计相减，中间漏掉的日子会算进下一次的新增里。Spotify 每天约美东 16:00 更新前一天的数字，看板在 16:10 之后读取；还没更新就每小时再试。12/21 的累计来自第三方网站 MyStreamCount，只含上线后的几个小时。</p></section>
+<section><h2 class="zs-h2">《Enough》Spotify 榜单名次</h2><span class="zs-ts" data-draw="ts" data-p="spotify_daily">—</span>
+<div class="zs-wrap"><table class="zs-t"><thead><tr><th>地区</th><th class="zs-n">日榜</th><th class="zs-n">周榜</th><th class="zs-n">历史最高</th></tr></thead><tbody data-song="Enough" data-draw="spsong"></tbody></table></div>
+<p class="zs-note">查全球和 11 个地区的前 200 名，只列上过榜的地区。</p></section>
+</div>
 </section>
 <section class="zs-pane" id="apple" role="tabpanel" aria-labelledby="tab-apple" hidden>
 <section id="apple-charts"><h2 class="zs-h2">Apple Music 歌曲榜</h2><span class="zs-ts" data-draw="ts" data-p="apple">—</span>
@@ -159,6 +185,6 @@
 </div>
 <noscript>这个页面需要打开 JavaScript 才能显示数据。</noscript>
 <script src="d3.min.js"></script>
-<script src="app.js?v=39efa3ec"></script>
+<script src="app.js?v=b932e1b0"></script>
 </body>
 </html>
