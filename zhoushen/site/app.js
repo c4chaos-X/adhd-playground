@@ -3,7 +3,7 @@ const dash = (() => {
   const files = {
     global_rank: 'rank', itunes_raw: 'itunes', itunes_page: 'itunes_page', ww_itunes: 'ww_itunes', metric_history: 'metrics', records: 'records',
     platforms: 'platforms', spotify_charts: 'spotify_charts', other_charts: 'other_charts', enough_streams: 'enough_streams', knife_streams: 'knife_streams',
-    song_history: 'song_history', spotify_top: 'spotify_top', videos: 'videos', tme_history: 'tme_history', domestic: 'domestic', meta: 'meta',
+    song_history: 'song_history', spotify_top: 'spotify_top', videos: 'videos', tme_history: 'tme_history', domestic: 'domestic', meta: 'meta', shots: 'shots',
   };
   const store = {}, calcs = {}, draws = [], lists = {};
   let params = {}, memo = {}, loadedAt = 0;
@@ -61,8 +61,8 @@ const dash = (() => {
     addEventListener('pageshow', again);
     setInterval(again, 6e4);
   };
-  const save = async ({ filename, data: text }) => {
-    const file = new File([text], filename, { type: 'text/csv' });
+  const save = async ({ filename, data: text, type = 'text/csv' }) => {
+    const file = new File([text], filename, { type });
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file] });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(file);
@@ -213,6 +213,14 @@ const rc=(name,k,o)=>dash.draw(name,e=>{const g=ok('rank_since');if(!g){e.textCo
 rc('rkc','rank',{rank:true,zoom:true,name:'全球排名'});rc('ptc','points',{name:'积分'});
 document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{range=+b.dataset.range;document.querySelectorAll('[data-range]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));dash.draw('rkc');dash.draw('ptc');}));
 dash.draw('pick',sel=>{const g=ok('global_rank');sel.replaceChildren();if(!g)return;const seen=new Set();g.filter(r=>r.list).sort((a,b)=>new Date(b.at)-new Date(a.at)).filter((r,i)=>{const d=f(r.at,NY).split(' ')[0]+r.at.slice(0,4);const first=!seen.has(d);seen.add(d);return i<72||first;}).forEach((r,i)=>{const op=el('option','',f(r.at,NY)+' 美东'+(i?'':'（最新）'));op.value=i?r.id:'';sel.append(op);});sel.value=dash.params().snap||'';sel.onchange=()=>dash.setParams({snap:sel.value||null});});
+// 新高截图。手机上“保存图片”会打开系统的分享菜单，电脑上直接下载
+dash.draw('shotlist',box=>{const g=ok('shots');box.replaceChildren();if(!g){box.textContent='—';return;}
+ if(!g.length){box.append(el('p','zs-off','还没有新高，创新高后截图会自动出现在这里。'));return;}
+ [...g].sort((a,b)=>b.at.localeCompare(a.at)).forEach(s=>{const src='data/shots/'+encodeURIComponent(s.file),name=s.chart+(s.song?`《${s.song}》`:'')+` 第 ${num(s.rank)}`;
+  const c=el('div','zs-card'),a=el('a'),img=el('img'),b=el('button','zs-btn','保存图片'),r=el('div','zs-row');
+  a.href=src;a.target='_blank';a.rel='noopener';img.src=src;img.alt='kworb 截图：周深 '+name;img.loading='lazy';a.append(img);b.type='button';
+  b.onclick=async()=>{try{const q=await fetch(src);if(!q.ok)throw new Error(q.status);await dash.save({filename:s.file,data:await q.blob(),type:'image/png'});}catch(x){if(x&&x.name!=='AbortError')b.textContent='没存成，请长按图片保存';}};
+  r.append(b);c.append(el('h3','zs-h3',name),el('span','zs-sub',s.prev==null?'第一次上榜':`之前最高第 ${num(s.prev)}`),el('span','zs-ts','截图时间 '+stamp(s.at)),a,r);box.append(c);});});
 const p1=v=>v==null?'—':d3.format(Number.isInteger(v)?',':',.1f')(v);
 dash.draw('shotts',e=>{const g=ok('rank_list');e.textContent=g&&g[0]?'榜单时间 '+stamp(g[0].at):'—';});
 rows('shot','rank_list',4,(tb,d)=>{const top=d.filter(r=>r.list==='top'&&r.pos<=10),all=d.filter(r=>r.list==='around'),me=all.find(r=>r.artist==='Zhou Shen');const near=me?all.filter(r=>Math.abs(r.pos-me.pos)<=5&&!top.some(t=>t.pos===r.pos)):[];

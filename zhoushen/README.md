@@ -8,6 +8,7 @@ GitHub Actions 每小时运行一次 `fetch.py`，从 [kworb.net](https://kworb.
 - **不自动更新**：《Enough》首发时的媒体报道和歌迷截图。
 - Spotify 播放量用运行环境自带的 Chrome 打开公开网页读取，不登录，不需要账户或 token。
 - Spotify 播放量每天美东 16:10 读一次（`.github/workflows/zhoushen-spotify.yml` 提前启动、等到 16:10），没读到新数字就每小时再试；其他平台每小时读一次。
+- 个人全球排名、两首新歌的全球 iTunes 榜和美国 iTunes 榜创新高时，`shots.py` 自动截下 kworb 原页面，存在 `site/data/shots/`。
 - 每个平台单独记录时间。抓不到时，旧数据和旧时间都不动。
 
 | 文件 | 用途 |

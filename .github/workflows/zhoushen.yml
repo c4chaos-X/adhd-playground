@@ -52,6 +52,13 @@ jobs:
         run: python3 zhoushen/fetch.py ${ONLY:+--only "$ONLY"}
         env:
           ONLY: ${{ inputs.only }}
+      - name: 名次创新高时自动截图
+        continue-on-error: true
+        run: |
+          [ "$(python3 zhoushen/shots.py --pending)" = "yes" ] || { echo "没有新高"; exit 0; }
+          # 榜单里别的歌手可能有中日韩文字，先装字体
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk > /dev/null || true
+          python3 zhoushen/shots.py
       - name: 同步仓库里其他项目的已发布网页
         id: others
         continue-on-error: true

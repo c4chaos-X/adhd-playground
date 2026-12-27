@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="周深数据">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=39efa3ec">
+<link rel="stylesheet" href="style.css?v=f5b01633">
 </head>
 <body>
 <div class="zs">
@@ -23,7 +23,7 @@
 <div class="zs-spark" data-draw="gspark"></div>
 <dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-draw="gv" data-f="best7">—</span></dd><dt>历史最高</dt><dd><span data-draw="gv" data-f="best">—</span></dd></dl>
 <span class="zs-ts" data-draw="ts" data-p="global_rank">—</span></div></header>
-<div class="zs-tabs" role="tablist" aria-label="平台"><button type="button" class="zs-tab" role="tab" id="tab-brief" aria-controls="brief" aria-selected="true" tabindex="0" data-tab="brief">简报</button><button type="button" class="zs-tab" role="tab" id="tab-rank" aria-controls="rank" aria-selected="false" tabindex="-1" data-tab="rank">全球排名</button><button type="button" class="zs-tab" role="tab" id="tab-itunes" aria-controls="itunes" aria-selected="false" tabindex="-1" data-tab="itunes">iTunes</button><button type="button" class="zs-tab" role="tab" id="tab-spotify" aria-controls="spotify" aria-selected="false" tabindex="-1" data-tab="spotify">Spotify</button><button type="button" class="zs-tab" role="tab" id="tab-apple" aria-controls="apple" aria-selected="false" tabindex="-1" data-tab="apple">Apple Music</button><button type="button" class="zs-tab" role="tab" id="tab-youtube" aria-controls="youtube" aria-selected="false" tabindex="-1" data-tab="youtube">YouTube</button><button type="button" class="zs-tab" role="tab" id="tab-tme" aria-controls="tme" aria-selected="false" tabindex="-1" data-tab="tme">国内 TME</button></div>
+<div class="zs-tabs" role="tablist" aria-label="平台"><button type="button" class="zs-tab" role="tab" id="tab-brief" aria-controls="brief" aria-selected="true" tabindex="0" data-tab="brief">简报</button><button type="button" class="zs-tab" role="tab" id="tab-highs" aria-controls="highs" aria-selected="false" tabindex="-1" data-tab="highs">新高截图</button><button type="button" class="zs-tab" role="tab" id="tab-rank" aria-controls="rank" aria-selected="false" tabindex="-1" data-tab="rank">全球排名</button><button type="button" class="zs-tab" role="tab" id="tab-itunes" aria-controls="itunes" aria-selected="false" tabindex="-1" data-tab="itunes">iTunes</button><button type="button" class="zs-tab" role="tab" id="tab-spotify" aria-controls="spotify" aria-selected="false" tabindex="-1" data-tab="spotify">Spotify</button><button type="button" class="zs-tab" role="tab" id="tab-apple" aria-controls="apple" aria-selected="false" tabindex="-1" data-tab="apple">Apple Music</button><button type="button" class="zs-tab" role="tab" id="tab-youtube" aria-controls="youtube" aria-selected="false" tabindex="-1" data-tab="youtube">YouTube</button><button type="button" class="zs-tab" role="tab" id="tab-tme" aria-controls="tme" aria-selected="false" tabindex="-1" data-tab="tme">国内 TME</button></div>
 <section class="zs-pane" id="brief" role="tabpanel" aria-labelledby="tab-brief">
 <section class="zs-kpis" aria-label="总量"><div class="zs-card" id="kpi-spotify_listeners"><span class="zs-lab">Spotify 月听众</span><span class="zs-big"><span data-draw="kv" data-s="spotify_listeners" data-f="current">—</span></span>
 <div class="zs-spark" data-draw="kspark" data-s="spotify_listeners"></div>
@@ -47,6 +47,11 @@
 <p class="zs-note" data-draw="checked"></p>
 <section id="how-to-read"><h2 class="zs-h2">怎么看这个看板</h2><p class="zs-note">每项都看三个数：当前、近 7 天、历史最高。看板从 12/22 开始记录，除非另有注明，“历史最高”只算这之后的数据。时间先写美东，再写北京；橙色表示已超过正常更新周期。各平台大约每小时自动读一次，Spotify 播放量每天美东 16:10 左右读一次；抓不到时保留上一次的数据和时间。标着“不自动更新”的是首发时的媒体报道和歌迷截图，停在当时的记录。</p></section>
 <p class="zs-note">尚未收录：网易云音乐、微博、抖音、小红书、Instagram、Billboard。</p>
+</section>
+<section class="zs-pane" id="highs" role="tabpanel" aria-labelledby="tab-highs" hidden>
+<section><h2 class="zs-h2">历史新高自动截图</h2>
+<p class="zs-note">每小时更新后，如果个人全球排名、两首新歌的全球 iTunes 榜或美国 iTunes 榜比看板以前记录的都好，就自动截下 kworb 的原页面，最新的在最前。图里只留前 3 名和周深前后各 5 名，中间用 ⋯ 省略，他那一行标黄。</p>
+<div class="zs-shots" data-draw="shotlist"></div></section>
 </section>
 <section class="zs-pane" id="rank" role="tabpanel" aria-labelledby="tab-rank" hidden>
 <section id="rank-lists">
@@ -159,6 +164,6 @@
 </div>
 <noscript>这个页面需要打开 JavaScript 才能显示数据。</noscript>
 <script src="d3.min.js"></script>
-<script src="app.js?v=39efa3ec"></script>
+<script src="app.js?v=f5b01633"></script>
 </body>
 </html>
