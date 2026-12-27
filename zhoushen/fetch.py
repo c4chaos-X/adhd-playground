@@ -525,6 +525,10 @@ class Board:
         rows = self._pages()[0]
         if len(rows) < 10:
             raise Skip(f"歌手页只读到 {len(rows)} 首歌")
+        if sum(n > 0 for _, n in rows[:10]) < 5:
+            raise Skip("歌手页没有显示播放量")
+        _, enough, _, knife = self._pages()
+        own = {ENOUGH: enough, KNIFE: knife}  # 新歌在歌手页上可能不显示播放量，改用单曲页的
         at = iso(datetime.now(UTC))
         hist = self.load("song_history.json")
         last = {r["song"]: r["streams"] for r in hist}
@@ -533,6 +537,7 @@ class Board:
         for i, (title, n) in enumerate(rows[:10], 1):
             song = next((k for k in names if title == k or title.startswith((k + " (", k + " - "))), title)
             top.append({"position": i, "song": song})
+            n = n or own.get(song) or 0
             if n > last.get(song, 0):  # 累计播放只增不减；没变就不重复记
                 hist.append({"song": song, "at": at, "streams": n})
         self.save("song_history.json", hist)

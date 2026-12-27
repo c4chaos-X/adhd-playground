@@ -29,7 +29,7 @@ TOP_JS = """(() => {
     const a = r.querySelector('a[href*="/track/"]');
     const n = [...r.querySelectorAll('div,span')].filter(e => !e.children.length)
       .map(e => e.textContent.trim()).find(t => /^\\d{1,3}(,\\d{3})+$/.test(t));
-    return a && n ? [a.textContent.trim(), Number(n.replace(/,/g, ''))] : null;
+    return a ? [a.textContent.trim(), n ? Number(n.replace(/,/g, '')) : 0] : null;  // 新歌可能不显示播放量，记 0
   }).filter(Boolean);
 })()"""
 # 单曲页的播放量。歌名对上但没有显示确切数字（刚上线）时是 0，页面没打开是 null
@@ -138,7 +138,7 @@ def read_all(song, url=None):
     读不到的部分是 [] 或 None；页面读到了但里面没有这首歌时，网址是空字符串。
     """
     with Chrome() as c:
-        top = c.read(ARTIST, TOP_JS, lambda v: v and len(v) >= 10)
+        top = c.read(ARTIST, TOP_JS, lambda v: v and len(v) >= 10 and sum(n > 0 for _, n in v) >= 5)
         plays = c.read(ENOUGH, PLAYS_JS % json.dumps("Enough"), bool)
         if not url:
             url = find(c, song, "SHEN")
