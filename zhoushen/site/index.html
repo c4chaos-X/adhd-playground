@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="周深数据">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=057a0bdc">
+<link rel="stylesheet" href="style.css?v=14d1fc21">
 </head>
 <body>
 <div class="zs">
@@ -43,9 +43,9 @@
 <div class="zs-wrap"><table class="zs-t"><thead><tr><th>榜单</th><th class="zs-n">Enough</th><th class="zs-n">Edge of the Knife</th></tr></thead><tbody data-draw="newsongs"></tbody></table></div>
 <p class="zs-note">只列目前至少有一首在榜的榜单。大数字是当前名次，“最高”从看板开始记录算起。“未上榜”指不在能查到的名次内：QQ音乐每个榜只能查前 20 名，酷狗前 110 名，其余一般是前 100 到 300 名。</p></section>
 <section id="freshness"><h2 class="zs-h2">各平台现状与更新时间</h2>
-<div class="zs-wrap"><table class="zs-t"><thead><tr><th>平台</th><th>数据截至</th><th>现在的情况</th><th>时间依据</th></tr></thead><tbody data-draw="plat"></tbody></table></div></section>
+<div class="zs-wrap"><table class="zs-t"><thead><tr><th>平台</th><th>最近更新</th><th>现在的情况</th><th>时间依据</th></tr></thead><tbody data-draw="plat"></tbody></table></div></section>
 <p class="zs-note" data-draw="checked"></p>
-<section id="how-to-read"><h2 class="zs-h2">怎么看这个看板</h2><p class="zs-note">每项都看三个数：当前、近 7 天、历史最高。看板从 12/22 开始记录，除非另有注明，“历史最高”只算这之后的数据。时间先写美东，再写北京；橙色表示已超过正常更新周期。各平台大约每小时自动读一次，Spotify 播放量每天美东 16:10 左右读一次；抓不到时保留上一次的数据和时间。标着“不自动更新”的是首发时的媒体报道和歌迷截图，停在当时的记录。</p></section>
+<section id="how-to-read"><h2 class="zs-h2">怎么看这个看板</h2><p class="zs-note">每项都看三个数：当前、近 7 天、历史最高。看板从 12/22 开始记录，除非另有注明，“历史最高”只算这之后的数据。“最近更新”是公开页面上能看到这份数据的时间，不是数据统计到的那一天。Spotify 播放量按 UTC 的一天统计，第二天美东 16:00 左右才公布，所以 12/26 看到的数字统计到 12/25。时间先写美东，再写北京；橙色表示已超过正常更新周期。各平台大约每小时自动读一次，Spotify 播放量每天美东 16:10 左右读一次；抓不到时保留上一次的数据和时间。标着“不自动更新”的是首发时的媒体报道和歌迷截图，停在当时的记录。</p></section>
 <p class="zs-note">尚未收录：网易云音乐、微博、抖音、小红书、Instagram、Billboard。</p>
 </section>
 <section class="zs-pane" id="highs" role="tabpanel" aria-labelledby="tab-highs" hidden>
@@ -123,10 +123,10 @@
 <dl class="zs-dl"><dt>近 7 天最高</dt><dd><span data-draw="kv" data-s="spotify_listeners" data-f="high7">—</span></dd><dt>近 7 天最低</dt><dd><span data-draw="kv" data-s="spotify_listeners" data-f="low7">—</span></dd><dt>历史最高</dt><dd><span data-draw="kv" data-s="spotify_listeners" data-f="best">—</span></dd></dl>
 <span class="zs-sub" data-draw="kv" data-s="spotify_listeners" data-f="note">—</span><span class="zs-ts" data-draw="ts" data-p="spotify_listeners">—</span></div></div>
 <section id="enough-streams"><h2 class="zs-h2">《Enough》每天播放明细</h2>
-<div class="zs-wrap"><table class="zs-t"><thead><tr><th>日期</th><th class="zs-n">当天新增</th><th class="zs-n">累计播放</th><th>来源</th></tr></thead><tbody data-draw="esl"></tbody></table></div>
-<p class="zs-note">上面的图里，柱子总高是到那天为止的总播放量，顶上那段是当天新增。Spotify 只公开累计播放；当天新增是两次累计相减，中间漏掉的日子会算进下一次的新增里。Spotify 每天约美东 16:00 更新一次，看板在 16:10 左右读取；还没更新就每小时再试，读到新数字为止。12/21 的累计来自第三方网站 MyStreamCount，只含上线后的几个小时。</p></section>
+<div class="zs-wrap"><table class="zs-t"><thead><tr><th>统计日（UTC）</th><th class="zs-n">当天新增</th><th class="zs-n">累计播放</th><th>来源</th></tr></thead><tbody data-draw="esl"></tbody></table></div>
+<p class="zs-note">上面的图里，柱子总高是到那天为止的总播放量，顶上那段是当天新增。Spotify 只公开累计播放；当天新增是两次累计相减，中间漏掉的日子会算进下一次的新增里。日期是统计日，按 UTC 算（美东晚上 7 点换日，夏令时是 8 点）。Spotify 每天约美东 16:00 公布前一天的数字，看板在 16:10 左右读取；还没更新就每小时再试，读到新数字为止。12/21 的累计来自第三方网站 MyStreamCount，只含上线后的几个小时。</p></section>
 <section id="knife-streams"><h2 class="zs-h2">《Edge of the Knife》每天播放明细</h2>
-<div class="zs-wrap"><table class="zs-t"><thead><tr><th>日期</th><th class="zs-n">当天新增</th><th class="zs-n">累计播放</th><th>来源</th></tr></thead><tbody data-draw="ksl"></tbody></table></div></section>
+<div class="zs-wrap"><table class="zs-t"><thead><tr><th>统计日（UTC）</th><th class="zs-n">当天新增</th><th class="zs-n">累计播放</th><th>来源</th></tr></thead><tbody data-draw="ksl"></tbody></table></div></section>
 <section id="spotify-charts"><h2 class="zs-h2">Spotify 榜单</h2><span class="zs-ts" data-draw="ts" data-p="spotify_daily">—</span>
 <p class="zs-lead" data-draw="spsum">—</p>
 <div class="zs-wrap"><table class="zs-t"><thead><tr><th>地区</th><th>日榜</th><th>周榜</th><th>近 7 天最高</th><th>历史最高</th></tr></thead><tbody data-draw="spc"></tbody></table></div>
@@ -175,6 +175,6 @@
 </div>
 <noscript>这个页面需要打开 JavaScript 才能显示数据。</noscript>
 <script src="d3.min.js"></script>
-<script src="app.js?v=057a0bdc"></script>
+<script src="app.js?v=14d1fc21"></script>
 </body>
 </html>

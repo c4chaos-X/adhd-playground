@@ -112,7 +112,12 @@ const ok=id=>{const g=dash.data(id);return g.status==='ok'?g.data:null;};
 const off=(v,t)=>v==null?el('span','zs-off',t||'未上榜'):num(v);
 dash.draw('no1',e=>{const g=ok('itunes_now');e.textContent=g?g.filter(r=>r.song===songOf(e)&&r.current===1).length:'—';});
 dash.draw('count',e=>{const g=ok('itunes_now');e.textContent=g?g.filter(r=>r.song===songOf(e)&&r.current!=null).length:'—';});
-dash.draw('ts',e=>{const g=ok('platforms');const r=g&&g.find(x=>x.id===e.dataset.p);if(!r){e.textContent='—';return;}if(!r.as_of){e.textContent=`还没有数据（${f(r.captured,NY)} 美东查过）`;return;}e.replaceChildren(el('span',hrs(r.as_of)>r.max_age_hours?'zs-old':'',`数据截至 ${stamp(r.as_of)}（${ago(r.as_of)}）`),state(r));});
+// 时间说明：统一写“最近更新”；Spotify 播放量另写统计到哪一天（UTC）
+const upto=id=>{const a=id==='spotify_track'?ok('enough_daily'):id==='spotify_knife'?ok('knife_daily'):null;if(a)return a[0]&&a[0].day;
+ if(id!=='spotify_artist')return null;const h=(ok('song_history')||[]).filter(r=>!NEW.includes(r.song)).map(r=>r.at).sort().pop();return h&&new Date(+new Date(h)-42*36e5).toISOString().slice(0,10);};
+const when=r=>{const md=t=>t.split('-').slice(1).map(Number).join('/');if(day(r.as_of))return `最近更新 ${md(r.as_of)} 的榜单`;const u=upto(r.id);
+ return (u?`播放量统计到 ${md(u)}（UTC）· `:'')+(r.id==='spotify_knife'&&!u?'还没公布播放量 · 最近查看 ':r.auto?'最近更新 ':'截至 ')+stamp(r.as_of);};
+dash.draw('ts',e=>{const g=ok('platforms');const r=g&&g.find(x=>x.id===e.dataset.p);if(!r){e.textContent='—';return;}if(!r.as_of){e.textContent=`还没有数据（${f(r.captured,NY)} 美东查过）`;return;}e.replaceChildren(el('span',hrs(r.as_of)>r.max_age_hours?'zs-old':'',`${when(r)}（${ago(r.as_of)}）`),state(r));});
 dash.draw('kv',e=>{const g=ok('kpi');const r=g&&g.find(x=>x.series===e.dataset.s);const v=r&&r[e.dataset.f];e.textContent=v==null?'—':typeof v==='number'?num(v):v;});
 function spark(box,pts,o){
  box.replaceChildren();const W=box.clientWidth||150,HH=o.h,pad={l:6,r:6,t:20,b:32};
@@ -197,7 +202,7 @@ dash.calc('new_songs',{inputs:['itunes_now','ww_now','spotify_charts','other_cha
  return out;}});
 rows('newsongs','new_songs',3,(tb,d)=>d.forEach(r=>row(tb,r.group+r.chart,[['',r.chart?[document.createTextNode(r.group),el('span','zs-sub',r.chart)]:r.group],...NEW.map(s=>{const c=r.cells[s];return['zs-n',!c||c.current==null?(c&&c.best!=null?[off(null),el('span','zs-sub','最高 '+num(c.best))]:off(null)):[el('b','',num(c.current)),el('span','zs-sub','最高 '+num(c.best))]];})])));
 rows('vids','videos',3,(tb,d)=>d.forEach(r=>row(tb,r.title,[['',[link(r.url,r.title),el('span','zs-sub',r.channel)]],['zs-n',num(r.views)],['zs-w',f(r.as_of,NY)]])));
-rows('plat','platforms',4,(tb,d)=>d.forEach(r=>{const old=!!r.as_of&&hrs(r.as_of)>r.max_age_hours;const a=el('span',old?'zs-old':'',r.as_of?stamp(r.as_of):'还没有数据');row(tb,r.id,[['',link(r.url,r.platform)],['zs-w',[a,el('span','zs-sub'+(old?' zs-old':''),ago(r.as_of)+(old?'，已过期':'')),state(r)]],['',r.result],['',r.basis]]);}));
+rows('plat','platforms',4,(tb,d)=>d.forEach(r=>{const old=!!r.as_of&&hrs(r.as_of)>r.max_age_hours;const a=el('span',old?'zs-old':'',r.as_of?when(r):'还没有数据');row(tb,r.id,[['',link(r.url,r.platform)],['zs-w',[a,el('span','zs-sub'+(old?' zs-old':''),ago(r.as_of)+(old?'，已过期':'')),state(r)]],['',r.result],['',r.basis]]);}));
 const dmo=(name,pf)=>rows(name,'domestic',4,(tb,d)=>d.filter(r=>r.platform===pf).forEach(r=>row(tb,r.item,[['',r.item],['',r.result],['zs-w',r.as_of?f(r.as_of,BJ):'未注明'],['',link(r.url,r.source)]])));
 dmo('dqq','QQ音乐');dmo('dkg','酷狗音乐');dmo('dun','由你榜');
 const ofc=(name,pf)=>rows(name,'tme_now',6,(tb,d)=>{const a=d.filter(r=>r.platform===pf&&(r.current!=null||r.best7!=null)).sort((x,y)=>(x.current??999)-(y.current??999));if(!a.length)none(tb,6,'暂无数据');a.forEach(r=>row(tb,r.id,[['',r.chart],['',r.song],['zs-n',r.current!=null&&r.score!=null?[document.createTextNode(num(r.current)),el('span','zs-sub',r.score.toFixed(2)+' 分')]:off(r.current,r.top?`前 ${r.top} 名外`:null)],['zs-n',off(r.best7)],['zs-n',off(r.best)],['zs-w',md(r.chart_date)]]));});
@@ -218,7 +223,7 @@ dash.draw('favs',box=>{const g=ok('qq_favs');box.replaceChildren();if(!g||!g.len
 
 dash.draw('rs',e=>{const g=ok('rank_stats');const v=g&&g[0]&&g[0][e.dataset.f];e.textContent=v==null?'—':num(v);});
 dash.draw('wv',e=>{const g=ok('ww_now');const r=g&&g.find(q=>q.song===songOf(e));const v=r&&r[e.dataset.f];e.textContent=v==null?'—':num(v);});
-dash.draw('wwts',e=>{const g=ok('ww_now');e.textContent=g&&g[0]?`数据截至 ${stamp(g[0].chart_date)}的榜单`:'—';});
+dash.draw('wwts',e=>{const g=ok('ww_now');e.textContent=g&&g[0]?`最近更新 ${stamp(g[0].chart_date).replace(' 当天','')} 的榜单`:'—';});
 dash.draw('wwc',e=>{const g=ok('ww_itunes');if(!g){e.textContent='—';return;}spark(e,g.filter(q=>q.song===songOf(e)).map(q=>({t:+new Date(q.at),v:q.rank})).sort((a,b)=>a.t-b.t),{h:110,rank:true,zoom:true,name:'全球 iTunes 名次'});});
 rows('wwn','ww_near',3,(tb,all)=>{const d=all.filter(r=>r.song===songOf(tb));if(!d.length)none(tb,3,'还没有进前 200 名');d.forEach(r=>{const mine=/^Zhou Shen - /.test(r.title);row(tb,String(r.pos),[['zs-n',num(r.pos)],['',mine?'周深 '+r.title:r.title],['zs-n',num(r.points)]]);if(mine)tb.lastElementChild.className='zs-me';});});
 let range=1;
