@@ -240,6 +240,60 @@ dash.draw('shotlist',box=>{const g=ok('shots');box.replaceChildren();if(!g){box.
   a.href=src;a.target='_blank';a.rel='noopener';img.src=src;img.alt='kworb 截图：周深 '+name;img.loading='lazy';a.append(img);b.type='button';
   b.onclick=async()=>{try{const q=await fetch(src);if(!q.ok)throw new Error(q.status);await dash.save({filename:s.file,data:await q.blob(),type:'image/png'});}catch(x){if(x&&x.name!=='AbortError')b.textContent='没存成，请长按图片保存';}};
   r.append(b);c.append(el('h3','zs-h3',name),el('span','zs-sub',s.prev==null?'第一次上榜':`之前最高第 ${num(s.prev)}`),el('span','zs-ts','截图时间 '+stamp(s.at)),a,r);box.append(c);});});
+// 每日海报：用当前页面的数据在浏览器里画，1500×2000
+const poster={key:null,blob:null,file:''};
+const posterData=()=>{const e=ok('enough_daily'),k=ok('knife_daily');if(!e||!k||!e.length||!k.length)return null;
+ const last=[e[0].day,k[0].day].sort()[0]; // 两首都公布了的最新一天
+ const songs=[[ENOUGH,e],[KNIFE,k]].map(([name,a])=>({name,days:a.filter(r=>r.day<=last)}));if(songs.some(s=>!s.days.length))return null;
+ const days=[...new Set(songs.flatMap(s=>s.days.map(r=>r.day)))].sort().slice(-7);
+ return{last,songs,days,total:d3.sum(songs,s=>s.days[0].streams),gain:songs.every(s=>s.days[0].day===last)?d3.sum(songs,s=>s.days[0].gain):null};};
+const posterImg=src=>new Promise((yes,no)=>{const i=new Image();i.onload=()=>yes(i);i.onerror=no;i.src=src;});
+async function drawPoster(d){
+ const cover=await posterImg('poster/cover.webp');
+ const c=el('canvas');c.width=1500;c.height=2000;const g=c.getContext('2d');
+ const INK='#1c2b45',SUB='#55657f',OLD='#aec7e6',NEWC='#274f8f',L=100,R=1400;
+ const BIG='Didot,"Bodoni 72","Bodoni MT","Playfair Display",Georgia,"Songti SC",serif',NAME='Baskerville,"Libre Baskerville",Georgia,"Songti SC","Noto Serif SC",serif',TXT='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif';
+ const later=[]; // 文字最后画，水印不会压住数字
+ const text=(...a)=>later.push(()=>write(...a));
+ const write=(t,x,y,size,font,{color=INK,align='left',max=0,weight=400}={})=>{const set=()=>{g.font=`${weight} ${size}px ${font}`;};set();const w=g.measureText(t).width;if(max&&w>max){size=size*max/w;set();}
+  g.fillStyle=color;g.textAlign=align;g.fillText(t,align==='left'?x+g.measureText(t).actualBoundingBoxLeft:x,y);};
+ const bg=g.createLinearGradient(0,0,0,2000);bg.addColorStop(0,'#d3deea');bg.addColorStop(.5,'#e4eaf4');bg.addColorStop(1,'#dbe4ef');g.fillStyle=bg;g.fillRect(0,0,1500,2000);
+ g.save();g.shadowColor='rgba(40,70,110,.28)';g.shadowBlur=60;g.shadowOffsetY=24;g.fillStyle='#cfdcea';g.fillRect(L,100,528,528);g.restore();
+ g.drawImage(cover,L,100,528,528);
+ // 右上：专辑和两首合计
+ g.font=`400 244px ${BIG}`;const ww=[...'SHEN'].map(x=>g.measureText(x).width),gap=(R-700-d3.sum(ww))/3;let x=700;[...'SHEN'].forEach((ch,i)=>{g.fillStyle=INK;g.textAlign='left';g.fillText(ch,x,270);x+=ww[i]+gap;});
+ text('周深 Zhou Shen',700,336,46,NAME);
+ text('Spotify 两首累计播放',700,412,34,TXT,{color:SUB});
+ text(num(d.total),700,562,150,BIG,{max:R-700});
+ if(d.gain!=null)text(`${md(d.last)} 当天新增 ${num(d.gain)}`,700,626,34,TXT,{color:SUB});
+ // 每首一行：左边数字，右边最近 7 天；两行共用日期和刻度
+ const X0=540,step=(R-X0)/d.days.length,bw=Math.min(step*.84,150),top=d3.max(d.songs,s=>s.days[0].streams),H=270;
+ g.font=`400 50px ${NAME}`;const nameSize=50*Math.min(1,...d.songs.map(s=>390/g.measureText(`《${s.name}》`).width));
+ d.songs.forEach((s,i)=>{const y=716+i*550,base=y+424,now=s.days[0];
+  g.fillStyle=INK;g.fillRect(L,y,R-L,2.5);
+  text(`《${s.name}》`,L,y+84,nameSize,NAME);
+  text('累计播放',L,y+154,30,TXT,{color:SUB});text(num(now.streams),L,y+252,104,BIG,{max:390});
+  text(`${md(now.day)} 当天新增`,L,y+336,30,TXT,{color:SUB});text('+'+num(now.gain),L,y+424,80,BIG,{color:NEWC,max:390});
+  d.days.forEach((day,j)=>{const mid=X0+step*(j+.5)+(step-bw)/2,r=s.days.find(q=>q.day===day);
+   text(md(day),mid,base+44,28,TXT,{color:SUB,align:'center'});g.fillStyle='#8ea6c8';g.fillRect(mid-bw/2,base,bw,2);
+   if(!r)return;const h=r.streams/top*H,n=r.gain/top*H;g.fillStyle=OLD;g.fillRect(mid-bw/2,base-h,bw,h);g.fillStyle=NEWC;g.fillRect(mid-bw/2,base-h,bw,n);
+   text(num(r.streams),mid,base-h-48,28,TXT,{align:'center',weight:600,max:step-8});text('+'+num(r.gain),mid,base-h-14,25,TXT,{color:SUB,align:'center',max:step-8});});});
+ // 页脚
+ [[OLD,'之前累计',L],[NEWC,'当天新增',L+176]].forEach(([col,t,lx])=>{g.fillStyle=col;g.fillRect(lx,1829,24,24);text(t,lx+36,1851,28,TXT,{color:SUB});});
+ const sl=t=>t.replace(/-/g,'/'),next=new Date(+new Date(d.last)+864e5).toISOString().slice(0,10);
+ ['数据来源 Spotify',`数据更新时间 ${sl(next)} 16:00（美东）`,`统计时间 ${sl(d.last)}（UTC）`].forEach((t,i)=>text(t.replace(/）$/,')').replace('（',' ('),R,1851+i*44,28,TXT,{color:SUB,align:'right'}));
+ // 水印：斜着铺满整张
+ g.save();g.translate(750,1000);g.rotate(-Math.PI/6);g.font=`500 34px ${TXT}`;g.textAlign='center';g.fillStyle='rgba(255,255,255,.5)';
+ for(let r=-9;r<=9;r++)for(let k=-5;k<=5;k++)g.fillText('RicePot',k*300+(r%2?150:0),r*150);g.restore();
+ later.forEach(f=>f());
+ return new Promise((yes,no)=>c.toBlob(b=>b?yes(b):no(new Error('blob')),'image/png'));}
+dash.draw('poster',box=>{const d=posterData(),img=box.querySelector('img'),btn=box.querySelector('button'),say=box.querySelector('[role=status]');
+ if(!d){btn.disabled=true;say.textContent='两首歌的播放量还没读到，暂时不能生成海报';return;}
+ const key=JSON.stringify(d);if(key===poster.key)return;poster.key=key;btn.disabled=true;say.textContent='正在生成海报…';
+ drawPoster(d).then(b=>{if(poster.key!==key)return;poster.blob=b;poster.file=`周深-SHEN-${d.last}.png`;const old=img.src;img.src=URL.createObjectURL(b);if(old)URL.revokeObjectURL(old);
+  img.alt=`海报：两首累计播放 ${num(d.total)}；`+d.songs.map(s=>`《${s.name}》累计 ${num(s.days[0].streams)}，${md(s.days[0].day)} 新增 ${num(s.days[0].gain)}`).join('；');btn.disabled=false;say.textContent=`海报统计到 ${md(d.last)}（UTC）`;
+ }).catch(()=>{if(poster.key!==key)return;poster.key=null;say.textContent='海报没有生成，请刷新页面再试';});});
+document.getElementById('poster-save').addEventListener('click',()=>{if(poster.blob)dash.save({filename:poster.file,data:poster.blob,type:'image/png'}).catch(e=>{if(e.name!=='AbortError'){document.querySelector('#spotify-poster [role=status]').textContent='没能打开保存窗口，请长按下面的海报保存';document.querySelector('#spotify-poster img').hidden=false;}});});
 const p1=v=>v==null?'—':d3.format(Number.isInteger(v)?',':',.1f')(v);
 dash.draw('shotts',e=>{const g=ok('rank_list');e.textContent=g&&g[0]?'榜单时间 '+stamp(g[0].at):'—';});
 rows('shot','rank_list',4,(tb,d)=>{const top=d.filter(r=>r.list==='top'&&r.pos<=10),all=d.filter(r=>r.list==='around'),me=all.find(r=>r.artist==='Zhou Shen');const near=me?all.filter(r=>Math.abs(r.pos-me.pos)<=5&&!top.some(t=>t.pos===r.pos)):[];

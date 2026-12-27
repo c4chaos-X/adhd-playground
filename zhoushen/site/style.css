@@ -119,3 +119,5 @@ details>summary{cursor:pointer;color:var(--color-fg-muted);padding:6px 0}
 .zs-tab{flex:none;padding:11px 12px;margin-bottom:0}
 .zs-t th,.zs-t td{padding-right:10px}
 }
+.zs-poster{display:block;width:100%;max-width:420px;height:auto;margin-top:12px;border-radius:6px}
+.zs-poster[hidden]{display:none}
