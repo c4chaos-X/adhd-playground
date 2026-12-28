@@ -22,7 +22,7 @@ from spotify_page import Chrome
 
 ADS = ["*googlesyndication*", "*doubleclick*", "*google-analytics*", "*googletagmanager*", "*adservice*"]
 
-# 只留标题、表头、前 10 名和他前后各 10 名，中间用 ⋯ 代替；他那一行标黄。返回截图范围和页面上的真实名次
+# 只留标题、表头、前 10 名和他前后各 5 名，中间用 ⋯ 代替；他那一行标黄。返回截图范围和页面上的真实名次
 FRAME_JS = """((want, stamp) => {
   const title = document.querySelector('.pagetitle'), table = document.querySelector('table.sortable');
   if (!title || !table || document.readyState === 'loading') return null;
@@ -34,7 +34,7 @@ FRAME_JS = """((want, stamp) => {
   document.querySelectorAll('#mainmenu,#submenu,#submenu2,#topbannerad,ins,iframe').forEach(e => e.remove());
   let gap = false;
   rows.forEach((r, i) => {
-    if (i < 10 || Math.abs(i - me) <= 10) { gap = false; return; }
+    if (i < 10 || Math.abs(i - me) <= 5) { gap = false; return; }
     if (!gap && i < me) {
       const g = document.createElement('tr'), d = document.createElement('td');
       d.colSpan = r.cells.length; d.textContent = '\\u22ef'; d.style.textAlign = 'center';
@@ -99,8 +99,8 @@ def is_high(ranks):
 
 def pending(board):
     """现在正处在新高、又还没截过图的名次。"""
-    # top 是截图里开头列了几名；旧版式（只有前 3 名）的，名次还在新高时按新版式重截一张换掉
-    done = {(s["key"], r) for s in board.load("shots.json") if s.get("top") == 10 for r in (s["rank"], s["seen"])}
+    # near 是截图里他前后各列了几名；旧版式（没有前 10 名，或前后各 10 名）的，名次还在新高时按新版式重截一张换掉
+    done = {(s["key"], r) for s in board.load("shots.json") if s.get("near") == 5 for r in (s["rank"], s["seen"])}
     log = sorted(board.load("rank.json"), key=lambda r: r["at"])
     found = [("global", "个人全球排名", None, "Zhou Shen", "itunes/extended.html", [r["rank"] for r in log])]
     ww = sorted(board.load("ww_itunes.json"), key=lambda r: r["at"])
@@ -155,7 +155,7 @@ def shoot(c, job, folder):
     (folder / name).write_bytes(png)
     return {"id": name[:-4], "key": job["key"], "chart": job["chart"], "song": job["song"], "rank": box["rank"],
             "seen": job["rank"], "prev": job["rank"] if not summary and box["rank"] < job["rank"] else job["prev"],  # 打开页面时又升了：之前最高就是看板刚记下的那次
-            "asof": chart_time(box["title"], job.get("read")), "at": iso(now), "url": url, "file": name, **({} if summary else {"top": 10})}
+            "asof": chart_time(box["title"], job.get("read")), "at": iso(now), "url": url, "file": name, **({} if summary else {"near": 5})}
 
 
 def main():
@@ -181,7 +181,7 @@ def main():
                 got = shoot(c, job, board.root / "shots")
                 shots = board.load("shots.json")
                 # 重截的：同一个名次的旧版式那张换掉，也不再发一次通知
-                keep = [s for s in shots if not ("top" in got and s["key"] == got["key"] and s["rank"] == got["rank"] and "top" not in s)]
+                keep = [s for s in shots if not ("near" in got and s["key"] == got["key"] and s["rank"] == got["rank"] and "near" not in s)]
                 board.save("shots.json", keep + [got])
                 made += len(keep) == len(shots)
                 print(f"新高，已截图：{what}")
