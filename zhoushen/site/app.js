@@ -289,14 +289,17 @@ dash.draw('pick',sel=>{const g=ok('global_rank');sel.replaceChildren();if(!g)ret
 // 新高截图。手机上“保存图片”会打开系统的分享菜单，电脑上直接下载
 dash.draw('shotlist',box=>{const g=ok('shots');box.replaceChildren();if(!g){box.textContent='—';return;}
  if(!g.length){box.append(el('p','zs-off','还没有新高，创新高后截图会自动出现在这里。'));return;}
- // 每次新高都一直留着，最新的在前
+ // 同一种榜只摆最高的那张，之前的收进下面的“归档”；都是最新的在前
+ const best={},old=el('details','zs-archive'),grid=el('div','zs-shots');
+ g.forEach(s=>{const b=best[s.key],d=b?(s.key.startsWith('no1|')?s.rank-b.rank:b.rank-s.rank):1;if(d>0||(d===0&&s.at>b.at))best[s.key]=s;});
  [...g].sort((a,b)=>b.at.localeCompare(a.at)).forEach(s=>{const no1=s.key.startsWith('no1|'),song=s.song===ALBUM?'Shen':s.song,src='data/shots/'+encodeURIComponent(s.file),name=no1?`《${song}》iTunes 专辑榜 ${s.rank} 个地区第 1`:s.chart+(song?`《${song}》`:'')+` 第 ${num(s.rank)}`;
   const times=[...(s.asof?['统计时间 '+(day(s.asof)?`${s.asof.replace(/-/g,'/')} 的榜单`:stamp(s.asof))]:[]),'截图时间 '+stamp(s.at)];
   const c=el('div','zs-card'),img=el('img'),b=el('button','zs-btn','保存图片'),r=el('div','zs-row');
   // 点图或按钮都先打开预览；保存的是加了水印和免责声明的版本
   img.src=src;img.alt='kworb 截图：周深 '+name;img.loading='lazy';img.style.cursor='zoom-in';b.type='button';b.textContent='预览 / 保存图片';
   b.onclick=img.onclick=async()=>{try{await preview({blob:await shotPng(src,times),file:s.file,save:'确认下载',alt:img.alt});}catch(x){b.textContent='图片没有打开，请刷新页面再试';}};
-  r.append(b);c.append(el('h3','zs-h3',name),el('span','zs-sub',no1?(s.prev==null?'整张专辑和六首歌在各地的名次':`之前最多 ${s.prev} 个地区第 1`):s.prev==null?'第一次上榜':`之前最高第 ${num(s.prev)}`),...times.map(t=>el('span','zs-ts',t)),img,r);box.append(c);});});
+  r.append(b);c.append(el('h3','zs-h3',name),el('span','zs-sub',no1?(s.prev==null?'整张专辑和六首歌在各地的名次':`之前最多 ${s.prev} 个地区第 1`):s.prev==null?'第一次上榜':`之前最高第 ${num(s.prev)}`),...times.map(t=>el('span','zs-ts',t)),img,r);(best[s.key]===s?box:grid).append(c);});
+ if(grid.childElementCount){old.append(el('summary','',`归档：以前的新高（${grid.childElementCount} 张）`),grid);box.append(old);}});
 // 每日海报：用当前页面的数据在浏览器里画，宽 1500，高度跟着歌曲数量变。版式来自画布“SHEN 每日海报”，数字是画布上量的位置
 const poster={key:null,blob:null,file:'',alt:''};
 // 歌单来自最上面的 SONGS；4 首起自动换成两列歌单

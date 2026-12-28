@@ -22,7 +22,7 @@ from spotify_page import Chrome
 
 ADS = ["*googlesyndication*", "*doubleclick*", "*google-analytics*", "*googletagmanager*", "*adservice*"]
 
-# 只留标题、表头、前 3 名和他前后各 5 名，中间用 ⋯ 代替；他那一行标黄。返回截图范围和页面上的真实名次
+# 只留标题、表头、前 10 名和他前后各 10 名，中间用 ⋯ 代替；他那一行标黄。返回截图范围和页面上的真实名次
 FRAME_JS = """((want, stamp) => {
   const title = document.querySelector('.pagetitle'), table = document.querySelector('table.sortable');
   if (!title || !table || document.readyState === 'loading') return null;
@@ -34,7 +34,7 @@ FRAME_JS = """((want, stamp) => {
   document.querySelectorAll('#mainmenu,#submenu,#submenu2,#topbannerad,ins,iframe').forEach(e => e.remove());
   let gap = false;
   rows.forEach((r, i) => {
-    if (i < 3 || Math.abs(i - me) <= 5) { gap = false; return; }
+    if (i < 10 || Math.abs(i - me) <= 10) { gap = false; return; }
     if (!gap && i < me) {
       const g = document.createElement('tr'), d = document.createElement('td');
       d.colSpan = r.cells.length; d.textContent = '\\u22ef'; d.style.textAlign = 'center';
@@ -99,7 +99,8 @@ def is_high(ranks):
 
 def pending(board):
     """现在正处在新高、又还没截过图的名次。"""
-    done = {(s["key"], r) for s in board.load("shots.json") for r in (s["rank"], s["seen"])}
+    # top 是截图里开头列了几名；旧版式（只有前 3 名）的，名次还在新高时按新版式重截一张换掉
+    done = {(s["key"], r) for s in board.load("shots.json") if s.get("top") == 10 for r in (s["rank"], s["seen"])}
     log = sorted(board.load("rank.json"), key=lambda r: r["at"])
     found = [("global", "个人全球排名", None, "Zhou Shen", "itunes/extended.html", [r["rank"] for r in log])]
     ww = sorted(board.load("ww_itunes.json"), key=lambda r: r["at"])
@@ -153,7 +154,7 @@ def shoot(c, job, folder):
     folder.mkdir(parents=True, exist_ok=True)
     (folder / name).write_bytes(png)
     return {"id": name[:-4], "key": job["key"], "chart": job["chart"], "song": job["song"], "rank": box["rank"],
-            "seen": job["rank"], "prev": job["prev"], "asof": chart_time(box["title"], job.get("read")), "at": iso(now), "url": url, "file": name}
+            "seen": job["rank"], "prev": job["prev"], "asof": chart_time(box["title"], job.get("read")), "at": iso(now), "url": url, "file": name, **({} if summary else {"top": 10})}
 
 
 def main():
@@ -177,8 +178,11 @@ def main():
             what = job["chart"] + (f"《{job['song']}》" if job["song"] else "") + (f"：{job['rank']}" if job["key"].startswith("no1|") else f"第 {job['rank']}")
             try:
                 got = shoot(c, job, board.root / "shots")
-                board.save("shots.json", board.load("shots.json") + [got])
-                made += 1
+                shots = board.load("shots.json")
+                # 重截的：同一个名次的旧版式那张换掉，也不再发一次通知
+                keep = [s for s in shots if not ("top" in got and s["key"] == got["key"] and s["rank"] == got["rank"] and "top" not in s)]
+                board.save("shots.json", keep + [got])
+                made += len(keep) == len(shots)
                 print(f"新高，已截图：{what}")
             except Exception as e:  # 一张没截成不影响别的；名次还在新高时下个小时会再试
                 print(f"::warning::新高但没截成：{what}（{e}）")
