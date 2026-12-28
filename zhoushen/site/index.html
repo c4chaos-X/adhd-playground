@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="周深数据">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=7f9f5249">
+<link rel="stylesheet" href="style.css?v=daf15ec8">
 </head>
 <body>
 <div class="zs">
@@ -84,7 +84,7 @@
 <section><h2 class="zs-h2">《Shen》各地 iTunes 专辑榜名次与走势</h2><span class="zs-ts" data-draw="ts" data-p="itunes_albums">—</span>
 <p class="zs-lead" style="margin-top:8px">现在 <b data-song="SHEN" data-draw="count">—</b> 个地区上榜，其中 <b data-song="SHEN" data-draw="no1">—</b> 个第 1。</p>
 <div class="zs-tiles" data-song="SHEN" data-draw="tiles"></div>
-<p class="zs-note">线越高名次越好，图最多显示最近 7 天。只算六首完整版；旧专辑《Shenself》和之前两首歌的单曲版都不算。</p></section>
+<p class="zs-note">线越高名次越好，图最多显示最近 7 天。只算第一批六首的 EP 版；旧专辑《Shenself》和之前两首歌的单曲版都不算。</p></section>
 <section><h2 class="zs-h2">《Shen》全球 iTunes 专辑榜</h2><span class="zs-ts" data-song="SHEN" data-draw="wwts">—</span>
 <div class="zs-two" style="margin-top:12px"><div class="zs-card"><span class="zs-lab">当前名次</span><span class="zs-big">第 <span data-song="SHEN" data-draw="wv" data-f="rank">—</span></span><span class="zs-sub"><span data-song="SHEN" data-draw="wv" data-f="points">—</span> 分 · 上榜第 <span data-song="SHEN" data-draw="wv" data-f="days">—</span> 天</span>
 <div class="zs-spark" data-song="SHEN" data-draw="wwc"></div>
@@ -110,12 +110,11 @@
 </div>
 </section>
 <section class="zs-pane" id="spotify" role="tabpanel" aria-labelledby="tab-spotify" hidden>
-<div id="spotify-poster" data-draw="poster"><div class="zs-row"><button type="button" class="zs-btn" id="poster-save" disabled>下载海报</button><span class="zs-sub" role="status"></span></div>
-<img class="zs-poster" alt="" hidden></div>
-<div class="zs-kpis"><div class="zs-card" id="album-card"><a class="zs-go" href="https://open.spotify.com/album/3QeB6m3H3mPpgwt6vRR8Yw" target="_blank" rel="noopener">Spotify 专辑页 ↗</a><span class="zs-lab">新专辑《Shen》累计播放（六首合计）</span><span class="zs-big"><span data-song="SHEN" data-draw="es" data-f="streams">—</span></span>
+<div id="spotify-poster" data-draw="poster"><div class="zs-row"><button type="button" class="zs-btn" id="poster-save" disabled>下载海报</button><span class="zs-sub" role="status"></span></div></div>
+<div class="zs-kpis"><div class="zs-card" id="album-card"><a class="zs-go" href="https://open.spotify.com/album/3QeB6m3H3mPpgwt6vRR8Yw" target="_blank" rel="noopener">Spotify 专辑页 ↗</a><span class="zs-lab">新专辑《Shen》累计播放（第一批六首合计）</span><span class="zs-big"><span data-song="SHEN" data-draw="es" data-f="streams">—</span></span>
 <span class="zs-sub"><span data-song="SHEN" data-draw="es" data-f="day">—</span> 当天新增 <span data-song="SHEN" data-draw="es" data-f="gain">—</span></span>
 <div class="zs-spark" data-song="SHEN" data-draw="esc"></div>
-<span class="zs-sub">已公布播放量的歌：<span data-song="SHEN" data-draw="es" data-f="songs">—</span> / 6 首</span></div>
+<span class="zs-sub">第一批里已公布播放量的歌：<span data-song="SHEN" data-draw="es" data-f="songs">—</span> / 6 首</span></div>
 <template data-each="latest"><div class="zs-card" id="{{id}}-card"><a class="zs-go" data-draw="splink" data-p="{{p}}" href="https://open.spotify.com/artist/0BezPR1Hn38i8qShQKunSD" target="_blank" rel="noopener">Spotify 单曲页 ↗</a><span class="zs-lab">新歌《{{name}}》累计播放</span><span class="zs-big"><span data-song="{{name}}" data-draw="es" data-f="streams">—</span></span>
 <span class="zs-sub"><span data-song="{{name}}" data-draw="es" data-f="day">—</span> 当天新增 <span data-song="{{name}}" data-draw="es" data-f="gain">—</span></span>
 <div class="zs-spark" data-song="{{name}}" data-draw="esc"></div>
@@ -173,8 +172,9 @@
 <p class="zs-note">来自媒体和歌迷截图，没能在平台上直接核对，引用前请再确认。</p><div class="zs-wrap"><table class="zs-t"><thead><tr><th>QQ音乐</th><th>成绩</th><th>截至（北京）</th><th>来源</th></tr></thead><tbody data-draw="dqq"></tbody></table></div><div class="zs-wrap"><table class="zs-t"><thead><tr><th>酷狗音乐</th><th>成绩</th><th>截至（北京）</th><th>来源</th></tr></thead><tbody data-draw="dkg"></tbody></table></div><div class="zs-wrap"><table class="zs-t"><thead><tr><th>由你榜</th><th>成绩</th><th>截至（北京）</th><th>来源</th></tr></thead><tbody data-draw="dun"></tbody></table></div></details></section>
 </section>
 </div>
+<dialog class="zs-zoom" id="zoom" aria-label="图片预览"><div class="zs-row"><button type="button" class="zs-btn" id="zoom-save">保存图片</button><button type="button" class="zs-btn" id="zoom-close">关闭</button></div><div class="zs-roll"><img alt=""></div></dialog>
 <noscript>这个页面需要打开 JavaScript 才能显示数据。</noscript>
 <script src="d3.min.js"></script>
-<script src="app.js?v=7f9f5249"></script>
+<script src="app.js?v=daf15ec8"></script>
 </body>
 </html>

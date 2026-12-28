@@ -168,7 +168,7 @@ def song_name(entry):
 
 
 def is_album(name):
-    """榜单上的专辑名是不是《Shen》六首完整版。之前的“SHEN - Single”和旧专辑“Shenself”都不算。"""
+    """榜单上的专辑名是不是《Shen》（现在是第一批六首的 EP）。之前的“SHEN - Single”和旧专辑“Shenself”都不算。"""
     return re.fullmatch(r"shen( - ep)?", name.strip(), re.I) is not None
 
 
