@@ -7,8 +7,8 @@ GitHub Actions 每小时运行一次 `fetch.py`，从 [kworb.net](https://kworb.
 - **自动更新**：全球艺人榜、周深总结页（全部歌曲名次）、iTunes（各地与全球）、Spotify（日榜、周榜、月听众、热门前 10 首，以及《Enough》《Edge of the Knife》的播放量）、Apple Music、Shazam、YouTube、YouTube Music、QQ音乐、酷狗、酷我、由你榜、QQ音乐收藏量（约数）。
 - **不自动更新**：《Enough》首发时的媒体报道和歌迷截图。
 - Spotify 播放量用运行环境自带的 Chrome 打开公开网页读取，不登录，不需要账户或 token。
-- Spotify 播放量每天美东 16:10 读一次（`.github/workflows/zhoushen-spotify.yml` 提前启动、等到 16:10），没读到新数字就每小时再试；热门前 10 首在美东 11:10 那次定时也读一次；其他平台每小时读一次。
-- 个人全球排名、两首新歌的全球 iTunes 榜和美国 iTunes 榜创新高时，`shots.py` 自动截下 kworb 原页面，全部存在 `site/data/shots/`，网页只展示最新一次的；发布后由 `push.py` 给登记过的手机发通知（私钥和手机通知码在 GitHub Secrets 的 `PUSH_KEY`、`PUSH_PHONES`）。
+- Spotify 播放量每天美东 16:10 读一次（`.github/workflows/zhoushen-spotify.yml` 提前启动、等到 16:10），没读到新数字就每小时再试；热门前 10 首在美东 11:10 那次定时也读一次；个人全球排名约每 15 分钟读一次，其他平台每小时读一次。
+- 个人全球排名、两首新歌的全球 iTunes 榜和美国 iTunes 榜创新高时，`shots.py` 自动截下 kworb 原页面，全部存在 `site/data/shots/`，网页上同一种榜只摆最高的一张，之前的收进“归档”；发布后由 `push.py` 给登记过的手机发通知（私钥和手机通知码在 GitHub Secrets 的 `PUSH_KEY`、`PUSH_PHONES`）。
 - 每个平台单独记录时间。抓不到时，旧数据和旧时间都不动。
 
 | 文件 | 用途 |

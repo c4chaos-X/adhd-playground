@@ -855,14 +855,21 @@ for _song, (_id, _, _) in TRACKS.items():  # spotify_track、spotify_knife……
 AUTO = ["global_rank", "itunes_page", "itunes", "itunes_ww", "itunes_albums", "itunes_aww", "spotify_daily", "spotify_weekly", "spotify_listeners",
         "apple", "shazam", "spotify_artist", *(t[0] for t in TRACKS.values()), "youtube", "ytmusic", "qq", "kugou", "kuwo", "uni", "qq_fav"]
 
+QUICK = ["global_rank"]  # 每 15 分钟读一次的；其余每小时一次
+
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=str(Path(__file__).parent / "site" / "data"))
     ap.add_argument("--only", help="只抓这些平台，逗号分隔")
+    ap.add_argument("--quick", action="store_true", help="只抓更新快的榜；要是全部平台超过 70 分钟没抓过，就改成全抓")
     a = ap.parse_args()
     board = Board(a.data)
     names = a.only.split(",") if a.only else AUTO
+    if a.quick and not a.only:
+        full = board.load("meta.json").get("full")
+        if full and datetime.now(UTC).timestamp() - ts(full) < 70 * 60:
+            names = QUICK
     lines, good = [], 0
     for name in names:
         now = iso(datetime.now(UTC))
@@ -891,6 +898,8 @@ def main():
             print(f"::warning::{line}")
     meta = board.load("meta.json")
     meta["checked"] = iso(datetime.now(UTC))
+    if names is AUTO:
+        meta["full"] = meta["checked"]
     board.save("meta.json", meta)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
