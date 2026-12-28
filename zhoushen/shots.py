@@ -1,6 +1,7 @@
 """周深的名次创历史新高时，自动截下 kworb 的原页面，存进 site/data/shots/。
 
 看这些名次：个人全球排名（kworb 全球艺人榜）、六首新歌的全球和美国 iTunes 榜、专辑《Shen》的全球 iTunes 专辑榜。
+专辑在 iTunes 拿到第 1 的地区数创新高时，另外截一张总结页：整张专辑和六首歌在各地的名次。
 “历史新高”是和看板自己的记录比（12/21 起）。在 fetch.py 之后运行，用的是它刚存下的数据。
 
 用法：python zhoushen/shots.py [--data 目录] [--pending]
@@ -10,12 +11,13 @@ import argparse
 import base64
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from fetch import ALBUM, BASE, NEW, Board, iso
+from fetch import ALBUM, BASE, NEW, Board, Skip, iso, title_time
 from spotify_page import Chrome
 
 ADS = ["*googlesyndication*", "*doubleclick*", "*google-analytics*", "*googletagmanager*", "*adservice*"]
@@ -48,8 +50,39 @@ FRAME_JS = """((want, stamp) => {
   scrollTo(0, 0);
   const a = title.getBoundingClientRect(), b = table.getBoundingClientRect(), f = foot.getBoundingClientRect();
   const x = Math.max(0, Math.min(a.left, b.left) - 14), y = Math.max(0, a.top - 14);
-  return {rank, x, y, width: Math.max(a.right, b.right) + 14 - x, height: f.bottom + 12 - y};
+  return {rank, title: title.textContent, x, y, width: Math.max(a.right, b.right) + 14 - x, height: f.bottom + 12 - y};
 })(%s, %s)"""
+
+
+# 总结页：只留专辑和重点歌曲这几栏，专辑在最前，每行 4 栏。返回截图范围和专辑拿第 1 的地区数
+SUMMARY_JS = """((album, songs, stamp) => {
+  const title = document.querySelector('.pagetitle');
+  if (!title || document.readyState === 'loading') return null;
+  const head = title.textContent;
+  const cells = id => [...document.querySelectorAll('#' + id + ' td')].filter(c => c.querySelector('.wrap b'));
+  const pick = (list, name) => list.find(c => c.querySelector('.wrap b').textContent.trim().toLowerCase() === name.toLowerCase());
+  const main = pick(cells('albums'), 'Album: ' + album);
+  const found = [main, ...songs.map(s => pick(cells('songs'), s))].filter(Boolean);
+  if (!cells('songs').length) return null;
+  if (!main) return {missing: true};
+  const rank = [...main.querySelectorAll('.itu a[href*="/charts/aitunes/"]')].filter(a => /^#1 /.test(a.textContent.trim())).length;
+  const box = document.createElement('div');
+  box.style.cssText = 'display:grid;grid-template-columns:repeat(4,227px);width:908px;margin-top:14px';
+  found.forEach((c, i) => {
+    const d = document.createElement('div');
+    d.innerHTML = c.innerHTML;
+    d.style.cssText = 'padding:4px 3px 8px;text-align:left;background:' + (i ? ((i + (i >> 2)) %% 2 ? '#f0f0f0' : '#f8f8f8') : '#fff3b0');
+    box.append(d);
+  });
+  const foot = document.createElement('div');
+  foot.textContent = stamp; foot.style.cssText = 'font:12px sans-serif;color:#555;padding:8px 0 0';
+  title.style.cssText += ';display:block;text-align:left';
+  document.body.replaceChildren(title, box, foot);
+  document.body.style.cssText = 'background:#fff;margin:14px;width:908px';
+  scrollTo(0, 0);
+  const f = foot.getBoundingClientRect(), t = title.getBoundingClientRect(), y = Math.max(0, t.top - 14);
+  return {rank, title: head, x: 0, y, width: 936, height: f.bottom + 12 - y};
+})(%s, %s, %s)"""
 
 
 def is_high(ranks):
@@ -80,8 +113,23 @@ def pending(board):
     for key, chart, song, want, path, ranks in found:
         high = is_high(ranks)
         if high and (key, high[0]) not in done:
-            out.append({"key": key, "chart": chart, "song": song, "want": want, "path": path, "rank": high[0], "prev": high[1]})
+            out.append({"key": key, "chart": chart, "song": song, "want": want, "path": path, "rank": high[0], "prev": high[1],
+                        "read": iso(datetime.fromtimestamp(us[song][-1][0], timezone.utc)) if key.startswith("us|") else None})
+    key = f"no1|{ALBUM}"
+    count = sum(s["points"][-1][1] == 1 for s in board.load("itunes_albums.json"))
+    best = max((s["rank"] for s in board.load("shots.json") if s["key"] == key), default=None)
+    if count > (best or 0):
+        out.append({"key": key, "chart": "iTunes 专辑榜第 1 名的地区数", "song": ALBUM, "path": "itunes/artist/zhoushen.html", "rank": count, "prev": best})
     return out
+
+
+def chart_time(title, fallback):
+    """榜单自己标的统计时间：有钟点的用钟点，每天一期的只有日期；页面没写就用看板读到的时间。"""
+    try:
+        return iso(title_time(title, None))
+    except Skip:
+        m = re.search(r"(\d{4})/(\d\d)/(\d\d)", title)
+        return "-".join(m.groups()) if m else fallback
 
 
 def shoot(c, job, folder):
@@ -89,10 +137,14 @@ def shoot(c, job, folder):
     et = now.astimezone(ZoneInfo("America/New_York"))
     url = BASE + job["path"]
     stamp = f"{url}  |  Screenshot {et:%Y-%m-%d %H:%M %Z}"
-    box = c.read(url, FRAME_JS % (json.dumps(job["want"]), json.dumps(stamp)), bool, 45)
+    summary = job["key"].startswith("no1|")
+    js = SUMMARY_JS % (json.dumps(f"{ALBUM} - EP"), json.dumps(NEW), json.dumps(stamp)) if summary else FRAME_JS % (json.dumps(job["want"]), json.dumps(stamp))
+    box = c.read(url, js, bool, 45)
     if not box or box.get("missing"):
         raise RuntimeError("页面没打开" if not box else "页面上已经没有他")
-    if job["prev"] is not None and box["rank"] >= job["prev"]:
+    if summary and box["rank"] <= (job["prev"] or 0):
+        raise RuntimeError(f"打开页面时是 {box['rank']} 个地区第 1，不是新高")
+    if not summary and job["prev"] is not None and box["rank"] >= job["prev"]:
         raise RuntimeError(f"打开页面时已变成第 {box['rank']}，不再是新高")
     clip = {k: box[k] for k in ("x", "y", "width", "height")}
     png = base64.b64decode(c.call("Page.captureScreenshot", format="png", captureBeyondViewport=True, clip={**clip, "scale": 2})["data"])
@@ -101,7 +153,7 @@ def shoot(c, job, folder):
     folder.mkdir(parents=True, exist_ok=True)
     (folder / name).write_bytes(png)
     return {"id": name[:-4], "key": job["key"], "chart": job["chart"], "song": job["song"], "rank": box["rank"],
-            "seen": job["rank"], "prev": job["prev"], "at": iso(now), "url": url, "file": name}
+            "seen": job["rank"], "prev": job["prev"], "asof": chart_time(box["title"], job.get("read")), "at": iso(now), "url": url, "file": name}
 
 
 def main():
@@ -122,7 +174,7 @@ def main():
         c.call("Network.enable")
         c.call("Network.setBlockedURLs", urls=ADS)  # 不加载广告和统计
         for job in jobs:
-            what = job["chart"] + (f"《{job['song']}》" if job["song"] else "") + f"第 {job['rank']}"
+            what = job["chart"] + (f"《{job['song']}》" if job["song"] else "") + (f"：{job['rank']}" if job["key"].startswith("no1|") else f"第 {job['rank']}")
             try:
                 got = shoot(c, job, board.root / "shots")
                 board.save("shots.json", board.load("shots.json") + [got])

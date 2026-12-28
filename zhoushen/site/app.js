@@ -182,9 +182,9 @@ const NOTICE=['数据仅供个人参考，并非官方发布','如果存在统�
 // 水印：斜着铺满整张；k 是缩放倍数
 const watermark=(g,W,H,color,k=1)=>{g.save();g.beginPath();g.rect(0,0,W,H);g.clip();g.scale(k,k);g.rotate(-Math.PI/6);g.font=`500 34px ${SANS}`;g.textAlign='center';g.fillStyle=color;const w=W/k,h=H/k;
  for(let a=-Math.ceil(h/600)-1;a<w/300+1;a++)for(let b=-1;b<(h+w*.55)/300+1;b++){g.fillText('RicePot',a*300+75,b*300+80);g.fillText('RicePot',a*300+225,b*300+230);}g.restore();};
-// 新高截图：原图下面加一条免责声明，再铺水印
-async function shotPng(src){const i=await posterImg(src),k=i.naturalWidth/1000,W=i.naturalWidth,h=i.naturalHeight,H=Math.ceil(h+104*k),c=el('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
- g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(i,0,0);g.fillStyle='#4d5c75';g.font=`400 ${24*k}px ${SANS}`;NOTICE.forEach((t,j)=>g.fillText(t,28*k,h+(38+36*j)*k));watermark(g,W,H,'rgba(39,79,143,.13)',k);
+// 新高截图：原图下面加统计时间、截图时间和免责声明，再铺水印
+async function shotPng(src,times){const i=await posterImg(src),k=i.naturalWidth/1000,W=i.naturalWidth,h=i.naturalHeight,lines=[...times,...NOTICE],H=Math.ceil(h+(32+36*lines.length)*k),c=el('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(i,0,0);g.fillStyle='#4d5c75';g.font=`400 ${24*k}px ${SANS}`;lines.forEach((t,j)=>g.fillText(t,28*k,h+(38+36*j)*k));watermark(g,W,H,'rgba(39,79,143,.13)',k);
  return new Promise((yes,no)=>c.toBlob(b=>b?yes(b):no(new Error('blob')),'image/png'));}
 function chartPng(song,a){
  const n=a.length,W=Math.max(1000,n*136+100),H=1050,L=50,c=el('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F=SANS,last=a[n-1];
@@ -289,13 +289,14 @@ dash.draw('pick',sel=>{const g=ok('global_rank');sel.replaceChildren();if(!g)ret
 // 新高截图。手机上“保存图片”会打开系统的分享菜单，电脑上直接下载
 dash.draw('shotlist',box=>{const g=ok('shots');box.replaceChildren();if(!g){box.textContent='—';return;}
  if(!g.length){box.append(el('p','zs-off','还没有新高，创新高后截图会自动出现在这里。'));return;}
- const end=Math.max(...g.map(s=>+new Date(s.at)));
- g.filter(s=>end-new Date(s.at)<6e5).sort((a,b)=>b.at.localeCompare(a.at)).forEach(s=>{const src='data/shots/'+encodeURIComponent(s.file),name=s.chart+(s.song?`《${s.song}》`:'')+` 第 ${num(s.rank)}`;
+ // 每次新高都一直留着，最新的在前
+ [...g].sort((a,b)=>b.at.localeCompare(a.at)).forEach(s=>{const no1=s.key.startsWith('no1|'),song=s.song===ALBUM?'Shen':s.song,src='data/shots/'+encodeURIComponent(s.file),name=no1?`《${song}》iTunes 专辑榜 ${s.rank} 个地区第 1`:s.chart+(song?`《${song}》`:'')+` 第 ${num(s.rank)}`;
+  const times=[...(s.asof?['统计时间 '+(day(s.asof)?`${s.asof.replace(/-/g,'/')} 的榜单`:stamp(s.asof))]:[]),'截图时间 '+stamp(s.at)];
   const c=el('div','zs-card'),img=el('img'),b=el('button','zs-btn','保存图片'),r=el('div','zs-row');
   // 点图或按钮都先打开预览；保存的是加了水印和免责声明的版本
   img.src=src;img.alt='kworb 截图：周深 '+name;img.loading='lazy';img.style.cursor='zoom-in';b.type='button';b.textContent='预览 / 保存图片';
-  b.onclick=img.onclick=async()=>{try{await preview({blob:await shotPng(src),file:s.file,save:'确认下载',alt:img.alt});}catch(x){b.textContent='图片没有打开，请刷新页面再试';}};
-  r.append(b);c.append(el('h3','zs-h3',name),el('span','zs-sub',s.prev==null?'第一次上榜':`之前最高第 ${num(s.prev)}`),el('span','zs-ts','截图时间 '+stamp(s.at)),img,r);box.append(c);});});
+  b.onclick=img.onclick=async()=>{try{await preview({blob:await shotPng(src,times),file:s.file,save:'确认下载',alt:img.alt});}catch(x){b.textContent='图片没有打开，请刷新页面再试';}};
+  r.append(b);c.append(el('h3','zs-h3',name),el('span','zs-sub',no1?(s.prev==null?'整张专辑和六首歌在各地的名次':`之前最多 ${s.prev} 个地区第 1`):s.prev==null?'第一次上榜':`之前最高第 ${num(s.prev)}`),...times.map(t=>el('span','zs-ts',t)),img,r);box.append(c);});});
 // 每日海报：用当前页面的数据在浏览器里画，宽 1500，高度跟着歌曲数量变。版式来自画布“SHEN 每日海报”，数字是画布上量的位置
 const poster={key:null,blob:null,file:'',alt:''};
 // 歌单来自最上面的 SONGS；4 首起自动换成两列歌单
