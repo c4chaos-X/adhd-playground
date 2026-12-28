@@ -29,8 +29,17 @@ import spotify_page
 BASE = "https://kworb.net/"
 UA = "Mozilla/5.0 (compatible; hourly-chart-reader/1.0)"
 SPOTIFY_ID = "0BezPR1Hn38i8qShQKunSD"
-ENOUGH, KNIFE = NEW = ["Enough", "Edge of the Knife"]  # 重点跟踪的新歌
-POSTER_FIRST = {ENOUGH: "2026-12-21", KNIFE: "2026-12-26"}  # 海报上 Day 1 是哪天（Spotify 上线日，UTC），和 app.js 的 TRACKS 一致
+# 重点跟踪的新专辑《Shen》：歌名 → (platforms.json 里的编号，播放量文件，Spotify 上线日 UTC)。上线日也是海报的 Day 1，和 app.js 的 SONGS 一致
+ALBUM = "SHEN"
+TRACKS = {
+    "Enough": ("spotify_track", "enough_streams.json", "2026-12-21"),
+    "Edge of the Knife": ("spotify_knife", "knife_streams.json", "2026-12-26"),
+    "Something": ("spotify_something", "something_streams.json", "2026-12-28"),
+    "Headlights": ("spotify_headlights", "headlights_streams.json", "2026-12-28"),
+    "Smile": ("spotify_smile", "smile_streams.json", "2026-12-28"),
+    "Dumb": ("spotify_dumb", "dumb_streams.json", "2026-12-28"),
+}
+NEW = list(TRACKS)
 ME = re.compile(r"zhou shen|周深|週深", re.I)
 UTC = timezone.utc
 
@@ -156,6 +165,11 @@ def song_name(entry):
     if title.startswith("如约 (出道"):
         return "如约"
     return {"大夢歸": "大梦归"}.get(title, title)
+
+
+def is_album(name):
+    """榜单上的专辑名是不是《Shen》六首完整版。之前的“SHEN - Single”和旧专辑“Shenself”都不算。"""
+    return re.fullmatch(r"shen( - ep)?", name.strip(), re.I) is not None
 
 
 def ranked(page, least):
@@ -284,6 +298,15 @@ def video_views(node, vid):
     return amount((exact or found)[0]) if found else None
 
 
+def rollup(named, rest):
+    """六首歌的情况合成一句话：named 是 {歌名: 说明}，没有说明的歌合在最后。"""
+    out = [f"《{s}》{named[s]}" for s in NEW if s in named]
+    left = [s for s in NEW if s not in named]
+    if left:
+        out.append(("其余 %d 首" % len(left) if out else "六首新歌") + rest)
+    return "；".join(out)
+
+
 def missing(bad):
     return f"；{'、'.join(bad)}这次没抓到，仍是旧名次" if bad else ""
 
@@ -370,31 +393,65 @@ class Board:
             for song, pos in songs.items():
                 series.append({"song": song, "region": region, "at": t, "points": [[t, pos]]})
         self.save("itunes.json", series)
-        lines = []
+        lines = {}
         for song in NEW:
             up = [r for r in (s["points"][-1][1] for s in series if s["song"] == song) if r is not None]
-            lines.append(f"《{song}》" + (f"{len(up)} 个地区上榜，{up.count(1)} 个第 1" if up else "未上榜"))
-        return iso(min(w for _, w in ok.values())), "；".join(lines) + missing(bad)
+            if up:
+                lines[song] = f"{len(up)} 个地区上榜，{up.count(1)} 个第 1"
+        return iso(min(w for _, w in ok.values())), rollup(lines, "未上榜") + missing(bad)
 
-    def itunes_ww(self):
-        page, _ = get("ww/")
+    def itunes_albums(self):
+        """专辑《Shen》在各地 iTunes 专辑榜的名次。查六首新歌上过榜的地区，再加上周深页面列出的地区。"""
+        series = self.load("itunes_albums.json")
+        codes = {CODE[s["region"]] for s in self.load("itunes.json") + series if s["song"] in (*NEW, ALBUM) and s["region"] in CODE}
+        try:
+            page, _ = get("itunes/artist/zhoushen.html")
+            codes |= set(re.findall(r'/charts/aitunes/([a-z]{2})\.html">#', page))
+        except Skip as e:
+            print("    周深页面：", e)
+        ok, bad = many([(REGION.get(c, c.upper()), lambda c=c: country_chart("aitunes", c)) for c in sorted(codes)], "各地 iTunes 专辑榜")
+        index = {s["region"]: s for s in series}
+        for region, (albums, when) in ok.items():
+            t, pos = int(when.timestamp()), next((p for name, p in albums.items() if is_album(name)), None)
+            s = index.get(region)
+            if s:
+                add_point(s["points"], t, pos)
+                s["at"] = max(s["at"], t)
+            elif pos is not None:
+                series.append({"song": ALBUM, "region": region, "at": t, "points": [[t, pos]]})
+        self.save("itunes_albums.json", series)
+        up = [s["points"][-1][1] for s in series if s["points"][-1][1] is not None]
+        return iso(min(w for _, w in ok.values())), \
+            (f"{len(up)} 个地区上榜，{up.count(1)} 个第 1" if up else f"查了 {len(ok)} 个地区，还没有上榜") + missing(bad)
+
+    def _ww(self, path, wanted):
+        """全球榜。wanted：{记录里的名字: 判断榜上那一行是不是它的函数}"""
+        page, _ = get(path)
         rows, date = ranked(page, 100), title_date(page)
-        recs, lines = [], []
-        for song in NEW:
-            i = next((k for k, r in enumerate(rows) if r[1].casefold() == f"zhou shen - {song}".casefold()), None)
-            rec = {"id": date.replace("-", "") + ("" if song == ENOUGH else "-knife"), "song": song, "chart_date": date,
+        recs = {}
+        for song, same in wanted.items():
+            i = next((k for k, r in enumerate(rows) if r[1].casefold().startswith("zhou shen - ") and same(r[1][12:])), None)
+            slug = {"Enough": "", "Edge of the Knife": "-knife"}.get(song, "-" + song.lower())  # 前两首沿用旧编号
+            rec = {"id": date.replace("-", "") + slug, "song": song, "chart_date": date,
                    "at": date + "T20:00:00Z", "rank": None, "points": None, "days": None, "peak": None, "around": []}
             if i is not None:
                 c = rows[i][2]
                 rec.update(rank=rows[i][0], days=num(c[3]), peak=num(c[4]), points=num(c[6]),
                            around=[{"pos": r[0], "title": r[1], "points": num(r[2][6])} for r in rows[max(0, i - 5):i + 6]])
-            recs.append(rec)
-            lines.append(f"《{song}》不在前 200 名" if i is None else f"《{song}》第 {rec['rank']}，{rec['points']:,} 分")
+            recs[song] = rec
         log = self.load("ww_itunes.json")
-        if date < max(r["chart_date"] for r in log):
+        if date < max((r["chart_date"] for r in log if r["song"] in wanted), default=""):
             raise Skip("读到的是更早的一期")
-        self.save("ww_itunes.json", [r for r in log if r["chart_date"] != date] + recs)
-        return date, "；".join(lines)
+        self.save("ww_itunes.json", [r for r in log if r["chart_date"] != date or r["song"] not in wanted] + list(recs.values()))
+        return date, {s: f"第 {r['rank']}，{r['points']:,} 分" for s, r in recs.items() if r["rank"]}
+
+    def itunes_ww(self):
+        date, named = self._ww("ww/", {s: (lambda t, s=s: t.casefold() == s.casefold()) for s in NEW})
+        return date, rollup(named, "不在前 200 名")
+
+    def itunes_aww(self):
+        date, named = self._ww("aww/", {ALBUM: is_album})
+        return date, named.get(ALBUM, "还没有进榜")
 
     def _spotify(self, kind):
         rows = self.load("spotify_charts.json")
@@ -508,11 +565,17 @@ class Board:
     # ---------- Spotify 公开网页（不登录） ----------
 
     def _pages(self):
+        """歌手页的热门歌曲，和还没读到今天数字的几首歌的播放量。一次运行只打开一遍。"""
         if not hasattr(self, "_spotify_read"):
-            self._spotify_read = [], None, None, None
+            self._spotify_read = [], {}
+            urls = {p["id"]: p["url"] for p in self.load("platforms.json")}
+            want = {}
+            for song, (pid, file, _) in TRACKS.items():
+                log = self.load(file)
+                if not log or log[-1]["at"] < spotify_slot(datetime.now(UTC)):
+                    want[song] = urls[pid], bool(log)
             try:
-                url = next(p["url"] for p in self.load("platforms.json") if p["id"] == "spotify_knife")
-                self._spotify_read = spotify_page.read_all(KNIFE, url if "/track/" in url else None)
+                self._spotify_read = spotify_page.read_all(want)
             except Exception as e:
                 print("    Chrome：", e)
         return self._spotify_read
@@ -528,8 +591,9 @@ class Board:
             raise Skip(f"歌手页只读到 {len(rows)} 首歌")
         if sum(n > 0 for _, n in rows[:10]) < 5:
             raise Skip("歌手页没有显示播放量")
-        _, enough, _, knife = self._pages()
-        own = {ENOUGH: enough, KNIFE: knife}  # 新歌在歌手页上可能不显示播放量，改用单曲页的
+        own = {}  # 新歌在歌手页上可能不显示播放量，改用单曲页的
+        for song, (_, file, _) in TRACKS.items():
+            own[song] = self._pages()[1].get(song) or next((r["streams"] for r in reversed(self.load(file))), 0)
         at = iso(datetime.now(UTC))
         hist = self.load("song_history.json")
         last = {r["song"]: r["streams"] for r in hist}
@@ -550,42 +614,32 @@ class Board:
         """海报用：新歌哪天第一次进前 10、最高到过第几。日期按海报的统计日算，也就是读到那天（UTC）的前一天。"""
         log = self.load("popular.json")
         for r in top:
-            if r["song"] in POSTER_FIRST:
-                day = max((datetime.now(UTC) - timedelta(days=1)).strftime("%Y-%m-%d"), POSTER_FIRST[r["song"]])
+            if r["song"] in TRACKS:
+                day = max((datetime.now(UTC) - timedelta(days=1)).strftime("%Y-%m-%d"), TRACKS[r["song"]][2])
                 h = log.setdefault(r["song"], {"first": day, "best": r["position"]})
                 h["best"] = min(h["best"], r["position"])
         self.save("popular.json", log)
 
-    def spotify_track(self):
-        """《Enough》的累计播放。读取时间同上；手动填过当天的数字也算读到。"""
-        return self._plays("enough_streams.json", ENOUGH, lambda: self._pages()[1])
-
-    def spotify_knife(self):
-        """《Edge of the Knife》的累计播放。单曲页网址由脚本在 Spotify 上自己找。"""
-        log = self.load("knife_streams.json")
+    def _song(self, song):
+        """一首歌的累计播放。读取时间同上；手动填过当天的数字也算读到。"""
+        _, file, _ = TRACKS[song]
+        log = self.load(file)
         if log and log[-1]["at"] >= spotify_slot(datetime.now(UTC)):
             return None
-        _, _, url, n = self._pages()
-        if url is None:
-            raise Skip("Spotify 搜索页和专辑页都没有读到")
-        if not url:
-            return iso(datetime.now(UTC)), f"Spotify 上还没有找到《{KNIFE}》，每小时再找"
-        plats = self.load("platforms.json")
-        next(p for p in plats if p["id"] == "spotify_knife")["url"] = url
-        self.save("platforms.json", plats)
+        n = self._pages()[1].get(song)
+        if n is None:
+            raise Skip("单曲页没有打开")
         if n == 0 and not log:
-            return iso(datetime.now(UTC)), f"《{KNIFE}》已上线，Spotify 还没公布播放量"
-        return self._plays("knife_streams.json", KNIFE, lambda: n)
+            return iso(datetime.now(UTC)), f"《{song}》已上线，Spotify 还没公布播放量"
+        return self._plays(file, song, n)
 
-    def _plays(self, file, song, read):
-        log, now = self.load(file), datetime.now(UTC)
-        if log and log[-1]["at"] >= spotify_slot(now):
-            return None
-        n = read()
+    def _plays(self, file, song, n):
+        log = self.load(file)
         if not n:
             raise Skip("单曲页没有读到播放量")
         now = datetime.now(UTC)
-        last = log[-1] if log else {"at": "2026-12-25T00:00:00Z", "day": "2026-12-24", "streams": 0}
+        eve = (datetime.fromisoformat(TRACKS[song][2]) - timedelta(days=1)).date().isoformat()  # 上线前一天
+        last = log[-1] if log else {"at": eve + "T00:00:00Z", "day": eve, "streams": 0}
         if n < last["streams"]:
             raise Skip(f"读到 {n:,}，比之前的 {last['streams']:,} 还少")
         if n > last["streams"]:
@@ -671,12 +725,13 @@ class Board:
                     hist.append(new)
         self.save("tme_history.json", hist)
         dates = [c[0] for c in charts.values()]
-        lines = []
+        lines = {}
         for song in NEW:
             mine = sorted((v[2][k][0], chart) for chart, v in charts.items() for k in v[2] if plain(k) == plain(song))
-            lines.append(f"《{song}》" + ("、".join(f"{chart}第 {n}" for n, chart in mine) if mine else "不在查到的名次内"))
+            if mine:
+                lines[song] = "、".join(f"{chart}第 {n}" for n, chart in mine)
         total = sum(len(v[2]) for v in charts.values())
-        return max(dates), f"{'；'.join(lines)}；周深的歌共 {total} 个上榜名次" + missing(bad)
+        return max(dates), f"{rollup(lines, '不在查到的名次内')}；周深的歌共 {total} 个上榜名次" + missing(bad)
 
     def qq(self):
         def one(name, n):
@@ -729,7 +784,7 @@ class Board:
         return self._record("酷我音乐", *many([(k, lambda n=n: one(n)) for k, n in KUWO_CHARTS.items()], "酷我榜单"))
 
     def _uni_songs(self, rows, when):
-        """两首新歌在由你榜每一期的名次、总分和五项分项得分：本周是实时的，往期是最终成绩。"""
+        """六首新歌在由你榜每一期的名次、总分和五项分项得分：本周是实时的，往期是最终成绩。"""
         kept = self.load("uni_songs.json")
         for song in NEW:
             x = next((x for x in rows if by_me(x["singerName"]) and plain(x["songName"]) == plain(song)), None)
@@ -751,7 +806,7 @@ class Board:
         self.save("uni_songs.json", kept)
 
     def qq_fav(self):
-        """两首新歌的 QQ音乐收藏量。QQ音乐的公开分享页只给到“20w+”这样的约数。"""
+        """六首新歌的 QQ音乐收藏量。QQ音乐的公开分享页只给到“20w+”这样的约数。"""
         ids = {s: v["qq"] for s, v in self.load("uni_songs.json").items() if "qq" in v}
         if not ids:
             raise Skip("还不知道歌曲编号")
@@ -790,13 +845,15 @@ class Board:
         self._uni_songs(rows, when)
         self._record("由你榜", {"周榜（实时）": (when.date().isoformat(), len(rows), songs)}, [])
         named = {plain(k): v for k, v in songs.items()}
-        top = "；".join(f"《{s}》第 {named[plain(s)][0]}，{named[plain(s)][1]:.2f} 分" if plain(s) in named
-                       else f"《{s}》不在前 {len(rows)} 名" for s in NEW)
+        top = rollup({s: "第 {}，{:.2f} 分".format(*named[plain(s)]) for s in NEW if plain(s) in named}, f"不在前 {len(rows)} 名")
         return iso(when), f"{d['issueTitle']}：{top}；周深共 {len(songs)} 首歌上榜"
 
 
-AUTO = ["global_rank", "itunes_page", "itunes", "itunes_ww", "spotify_daily", "spotify_weekly", "spotify_listeners",
-        "apple", "shazam", "spotify_artist", "spotify_track", "spotify_knife", "youtube", "ytmusic", "qq", "kugou", "kuwo", "uni", "qq_fav"]
+for _song, (_id, _, _) in TRACKS.items():  # spotify_track、spotify_knife……每首歌一个平台
+    setattr(Board, _id, lambda self, s=_song: self._song(s))
+
+AUTO = ["global_rank", "itunes_page", "itunes", "itunes_ww", "itunes_albums", "itunes_aww", "spotify_daily", "spotify_weekly", "spotify_listeners",
+        "apple", "shazam", "spotify_artist", *(t[0] for t in TRACKS.values()), "youtube", "ytmusic", "qq", "kugou", "kuwo", "uni", "qq_fav"]
 
 
 def main():

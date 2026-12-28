@@ -41,4 +41,4 @@ jobs:
             sleep "$left"
           fi
           TZ=America/New_York date
-          gh workflow run zhoushen.yml -R "$GITHUB_REPOSITORY" --ref main -f only=spotify_artist,spotify_track,spotify_knife
+          gh workflow run zhoushen.yml -R "$GITHUB_REPOSITORY" --ref main -f only=spotify_artist,spotify_track,spotify_knife,spotify_something,spotify_headlights,spotify_smile,spotify_dumb

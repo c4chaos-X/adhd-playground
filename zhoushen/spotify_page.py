@@ -11,10 +11,8 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.parse
 
 ARTIST = "https://open.spotify.com/artist/0BezPR1Hn38i8qShQKunSD"
-ENOUGH = "https://open.spotify.com/track/6KWyejfVmbjzbH6EeR9AcM"
 CHROME = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
           "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
 
@@ -39,12 +37,6 @@ PLAYS_JS = """(song => {
   const t = e ? e.textContent.trim() : '';
   return /^\\d[\\d,]*$/.test(t) ? Number(t.replace(/,/g, '')) : 0;
 })(%s)"""
-# 搜索页或专辑页里周深唱的歌：歌名和网址
-SONGS_JS = """[...document.querySelectorAll('[data-testid="tracklist-row"]')]
-  .filter(r => r.querySelector('a[href*="/artist/%s"]'))
-  .map(r => r.querySelector('a[href*="/track/"]')).filter(Boolean).map(a => [a.textContent.trim(), a.href])""" % ARTIST.split("/")[-1]
-ALBUMS_JS = """[...document.querySelectorAll('main a[href*="/album/"]')].map(a => [a.textContent.trim(), a.href])"""
-
 
 class Chrome:
     def __enter__(self):
@@ -114,37 +106,17 @@ class Chrome:
         return value
 
 
-def find(c, song, album):
-    """找一首歌的网址：先搜歌名，搜不到再看歌手页上的专辑。确实没有时返回 ""，页面都没读到返回 None。"""
-    pages = ["https://open.spotify.com/search/" + urllib.parse.quote(f"zhou shen {song}") + "/tracks"]
-    loaded = False
-    for i in range(4):
-        if i == 1:  # 搜索没找到，去歌手页找专辑
-            links = c.read(ARTIST, ALBUMS_JS, bool) or []
-            pages += list(dict.fromkeys(u for t, u in links if t.casefold().startswith(album.casefold())))[:3]
-        if i >= len(pages):
-            break
-        rows = c.read(pages[i], SONGS_JS, bool, 15)
-        loaded = loaded or bool(rows)
-        for title, url in rows or []:
-            if title.casefold().startswith(song.casefold()):
-                return url
-    return "" if loaded else None
+def read_all(songs):
+    """songs：{歌名: (单曲页网址, 以前有没有读到过播放量)}。返回 (热门歌曲 [[歌名, 播放量], …], {歌名: 播放量})。
 
-
-def read_all(song, url=None):
-    """返回 (热门歌曲 [[歌名, 播放量], …], 《Enough》播放量, song 的网址, song 的播放量)。
-
-    读不到的部分是 [] 或 None；页面读到了但里面没有这首歌时，网址是空字符串。
+    播放量是 0 表示页面打开了但还没有数字，None 表示页面没打开；热门歌曲读不到时是 []。
     """
     with Chrome() as c:
         top = c.read(ARTIST, TOP_JS, lambda v: v and len(v) >= 10 and sum(n > 0 for _, n in v) >= 5)
-        plays = c.read(ENOUGH, PLAYS_JS % json.dumps("Enough"), bool)
-        if not url:
-            url = find(c, song, "SHEN")
-        n = c.read(url, PLAYS_JS % json.dumps(song), bool) if url else None
-    return top or [], plays, url, n
+        # 刚上线的歌多半还没有数字，少等一会儿
+        plays = {s: c.read(url, PLAYS_JS % json.dumps(s), bool, 35 if known else 15) for s, (url, known) in songs.items()}
+    return top or [], plays
 
 
 if __name__ == "__main__":
-    print(read_all("Edge of the Knife"))
+    print(read_all({"Enough": ("https://open.spotify.com/track/6KWyejfVmbjzbH6EeR9AcM", True)}))

@@ -1,6 +1,6 @@
 """周深的名次创历史新高时，自动截下 kworb 的原页面，存进 site/data/shots/。
 
-看三类名次：个人全球排名（kworb 全球艺人榜）、两首新歌的全球 iTunes 榜、两首新歌的美国 iTunes 榜。
+看这些名次：个人全球排名（kworb 全球艺人榜）、六首新歌的全球和美国 iTunes 榜、专辑《Shen》的全球 iTunes 专辑榜。
 “历史新高”是和看板自己的记录比（12/21 起）。在 fetch.py 之后运行，用的是它刚存下的数据。
 
 用法：python zhoushen/shots.py [--data 目录] [--pending]
@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from fetch import BASE, NEW, Board, iso
+from fetch import ALBUM, BASE, NEW, Board, iso
 from spotify_page import Chrome
 
 ADS = ["*googlesyndication*", "*doubleclick*", "*google-analytics*", "*googletagmanager*", "*adservice*"]
@@ -75,6 +75,7 @@ def pending(board):
         want = f"Zhou Shen - {song}"
         found.append((f"ww|{song}", "全球 iTunes 单曲榜", song, want, "ww/", [r["rank"] for r in ww if r["song"] == song]))
         found.append((f"us|{song}", "美国 iTunes 单曲榜", song, want, "charts/itunes/us.html", [p[1] for p in us.get(song, [])]))
+    found.append((f"aww|{ALBUM}", "全球 iTunes 专辑榜", ALBUM, f"Zhou Shen - {ALBUM} - EP", "aww/", [r["rank"] for r in ww if r["song"] == ALBUM]))
     out = []
     for key, chart, song, want, path, ranks in found:
         high = is_high(ranks)
