@@ -154,7 +154,8 @@ def shoot(c, job, folder):
     folder.mkdir(parents=True, exist_ok=True)
     (folder / name).write_bytes(png)
     return {"id": name[:-4], "key": job["key"], "chart": job["chart"], "song": job["song"], "rank": box["rank"],
-            "seen": job["rank"], "prev": job["prev"], "asof": chart_time(box["title"], job.get("read")), "at": iso(now), "url": url, "file": name, **({} if summary else {"top": 10})}
+            "seen": job["rank"], "prev": job["rank"] if not summary and box["rank"] < job["rank"] else job["prev"],  # 打开页面时又升了：之前最高就是看板刚记下的那次
+            "asof": chart_time(box["title"], job.get("read")), "at": iso(now), "url": url, "file": name, **({} if summary else {"top": 10})}
 
 
 def main():
