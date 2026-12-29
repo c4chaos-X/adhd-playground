@@ -287,7 +287,28 @@ rc('rkc','rank',{rank:true,zoom:true,name:'全球排名'});rc('ptc','points',{na
 document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{range=+b.dataset.range;document.querySelectorAll('[data-range]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));dash.draw('rkc');dash.draw('ptc');}));
 dash.draw('pick',sel=>{const g=ok('global_rank');sel.replaceChildren();if(!g)return;const seen=new Set();g.filter(r=>r.list).sort((a,b)=>new Date(b.at)-new Date(a.at)).filter((r,i)=>{const d=f(r.at,NY).split(' ')[0]+r.at.slice(0,4);const first=!seen.has(d);seen.add(d);return i<200||first;}).forEach((r,i)=>{const op=el('option','',f(r.at,NY)+' 美东'+(i?'':'（最新）'));op.value=i?r.id:'';sel.append(op);});sel.value=dash.params().snap||'';sel.onchange=()=>dash.setParams({snap:sel.value||null});});
 // 新高截图。手机上“保存图片”会打开系统的分享菜单，电脑上直接下载
+// “只看第 1 名”的图：专辑和六首歌在 iTunes 历史最高拿过第 1 的地区，中英文地名
+const CN={香港:'中国香港',澳门:'中国澳门',台湾:'中国台湾'},EN={香港:'Hong Kong',澳门:'Macau',台湾:'Taiwan',中国大陆:'Mainland China',马来西亚:'Malaysia',新加坡:'Singapore',越南:'Vietnam',泰国:'Thailand',印度尼西亚:'Indonesia',菲律宾:'Philippines',柬埔寨:'Cambodia',老挝:'Laos',文莱:'Brunei',蒙古:'Mongolia',日本:'Japan',韩国:'South Korea',印度:'India',澳大利亚:'Australia',新西兰:'New Zealand',加拿大:'Canada',美国:'United States',英国:'United Kingdom',爱尔兰:'Ireland',法国:'France',德国:'Germany',意大利:'Italy',西班牙:'Spain',葡萄牙:'Portugal',荷兰:'Netherlands',比利时:'Belgium',瑞士:'Switzerland',奥地利:'Austria',瑞典:'Sweden',挪威:'Norway',丹麦:'Denmark',芬兰:'Finland',波兰:'Poland',捷克:'Czechia',匈牙利:'Hungary',希腊:'Greece',土耳其:'Turkey',俄罗斯:'Russia',卢森堡:'Luxembourg',阿联酋:'UAE',沙特阿拉伯:'Saudi Arabia',以色列:'Israel',南非:'South Africa',巴西:'Brazil',墨西哥:'Mexico'};
+const topOnes=()=>{const all=[...(ok('itunes_albums')||[]),...(ok('itunes_raw')||[])],order=Object.keys(EN),at=r=>{const i=order.indexOf(r);return i<0?999:i;};
+ return{groups:[ALBUM,...NEW].map(song=>({song,regions:all.filter(r=>r.song===song&&r.points.some(p=>p[1]===1)).map(r=>r.region).sort((a,b)=>at(a)-at(b))})).filter(x=>x.regions.length),
+  at:Math.max(0,...all.filter(r=>r.song===ALBUM||NEW.includes(r.song)).map(r=>r.at))*1000};};
+function onesPng({groups,at}){
+ const W=1000,L=50,cols=3,cw=(W-2*L)/cols,rowH=92,rows=x=>Math.ceil(x.regions.length/cols),hOf=x=>78+rows(x)*rowH+12,H=190+groups.reduce((n,x)=>n+hOf(x)+18,0)+140,c=el('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const put=(t,x,y,px,{color='#1c2b45',weight=400,max=0}={})=>{g.font=`${weight} ${px}px ${SANS}`;const w=g.measureText(t).width;if(max&&w>max)g.font=`${weight} ${px*max/w}px ${SANS}`;g.fillStyle=color;g.textAlign='left';g.fillText(t,x,y);return x+Math.min(w,max||w);};
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);put('周深《Shen》iTunes 历史最高第 1',L,86,44,{weight:600,max:W-2*L});put('整张专辑和单曲拿过第 1 名的国家和地区',L,138,28,{color:'#4d5c75'});
+ let y=176;groups.forEach(x=>{const h=hOf(x),album=x.song===ALBUM;g.fillStyle=album?'#fff3b0':'#eef3fa';g.fillRect(L-20,y,W-2*L+40,h);
+  const e=put(album?'专辑《Shen》':`《${x.song}》`,album?L:L-10,y+52,34,{weight:600,max:560});put(`${x.regions.length} 个第 1`,e+16,y+52,28,{color:'#274f8f',weight:600});
+  x.regions.forEach((r,i)=>{const X=L+(i%cols)*cw,Y=y+78+Math.floor(i/cols)*rowH,n=put('#1',X,Y+38,34,{weight:700,color:'#a3161a'})+12;put(CN[r]||r,n,Y+37,32,{weight:600,max:X+cw-n-10});if(EN[r])put(EN[r],n,Y+68,22,{color:'#4d5c75',max:X+cw-n-10});});y+=h+18;});
+ [`统计时间 ${stamp(new Date(at).toISOString())}`,'数据来源 iTunes（kworb）· 历史最高从 12/22 开始记录',...NOTICE].forEach((t,i)=>put(t,L-20,y+26+i*32,22,{color:'#4d5c75'}));watermark(g,W,H,'rgba(39,79,143,.13)');
+ return new Promise((yes,no)=>c.toBlob(b=>b?yes(b):no(new Error('blob')),'image/png'));}
+const ones={key:'',blob:null,url:''};
+const onesCard=()=>{const d=topOnes();if(!d.groups.length)return null;const c=el('div','zs-card'),img=el('img'),b=el('button','zs-btn','预览 / 保存图片'),r=el('div','zs-row'),key=JSON.stringify(d);
+ img.alt='周深 iTunes 历史最高第 1：'+d.groups.map(x=>(x.song===ALBUM?'专辑《Shen》':`《${x.song}》`)+x.regions.map(q=>CN[q]||q).join('、')).join('；');img.style.cursor='zoom-in';b.type='button';
+ (async()=>{if(ones.key!==key){const blob=await onesPng(d);if(ones.url)URL.revokeObjectURL(ones.url);Object.assign(ones,{key,blob,url:URL.createObjectURL(blob)});}img.src=ones.url;})().catch(()=>{img.hidden=true;});
+ b.onclick=img.onclick=()=>{if(ones.blob)preview({blob:ones.blob,file:`周深-iTunes-第1名-${new Date(d.at).toISOString().slice(0,10)}.png`,save:'确认下载',alt:img.alt});};
+ r.append(b);c.append(el('h3','zs-h3','iTunes 历史最高第 1（中文地名）'),el('span','zs-sub','只列拿过第 1 名的国家和地区'),el('span','zs-ts','统计时间 '+stamp(new Date(d.at).toISOString())),img,r);return c;};
 dash.draw('shotlist',box=>{const g=ok('shots');box.replaceChildren();if(!g){box.textContent='—';return;}
+ const first=onesCard();if(first)box.append(first);
  if(!g.length){box.append(el('p','zs-off','还没有新高，创新高后截图会自动出现在这里。'));return;}
  // 同一种榜只摆最高的那张，之前的收进下面的“归档”；都是最新的在前
  const best={},old=el('details','zs-archive'),grid=el('div','zs-shots');
