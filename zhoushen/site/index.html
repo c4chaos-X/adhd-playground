@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="周深数据">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=76e0f315">
+<link rel="stylesheet" href="style.css?v=25805c21">
 </head>
 <body>
 <div class="zs">
@@ -61,7 +61,8 @@
 <div class="zs-row"><label class="zs-lab" for="rank-pick">看哪一次的名单</label><select class="zs-btn" id="rank-pick" data-draw="pick"></select>
 <button type="button" class="zs-btn" data-export="list">导出名单</button><button type="button" class="zs-btn" data-export="log">导出全部排名记录</button><span class="zs-sub" id="export-fail" hidden>没有导出成功，请换用手机浏览器打开网页再试。</span></div>
 <div class="zs-card zs-shot" id="rank-shot"><h2 class="zs-h2">kworb 全球艺人榜</h2><span class="zs-ts" data-draw="shotts">—</span>
-<table class="zs-t"><thead><tr><th class="zs-n">名次</th><th>艺人</th><th class="zs-n">分数</th><th class="zs-n">比周深</th></tr></thead><tbody data-draw="shot"></tbody></table></div>
+<table class="zs-t"><thead><tr><th class="zs-n">名次</th><th>艺人</th><th class="zs-n">分数</th><th class="zs-n">比周深</th></tr></thead><tbody data-draw="shot"></tbody></table>
+<div class="zs-row"><button type="button" class="zs-btn" id="rank-save">预览 / 保存图片</button></div></div>
 <p class="zs-note">卡片里是前 10 名、周深和他前后各 5 名。“导出名单”更全：前 20 名和他前后各 10 名。</p></section>
 <section id="rank-trend"><h2 class="zs-h2">周深在 kworb 全球艺人榜的走势</h2><span class="zs-ts" data-draw="ts" data-p="global_rank">—</span>
 <p class="zs-lead" style="margin-top:8px">现在第 <b data-draw="rs" data-f="current">—</b>，<b data-draw="rs" data-f="points">—</b> 分。最近 24 小时从第 <b data-draw="rs" data-f="day_from">—</b> 到第 <b data-draw="rs" data-f="current">—</b>；记录以来最高第 <b data-draw="rs" data-f="best">—</b>，最低第 <b data-draw="rs" data-f="worst">—</b>。再多 <b data-draw="rs" data-f="need">—</b> 分就能追上前面分数更高的第 <b data-draw="rs" data-f="next_pos">—</b> 名。</p>
@@ -175,6 +176,6 @@
 <dialog class="zs-zoom" id="zoom" aria-label="图片预览"><div class="zs-row"><button type="button" class="zs-btn" id="zoom-save">保存图片</button><button type="button" class="zs-btn" id="zoom-close">关闭</button></div><div class="zs-roll"><img alt=""></div></dialog>
 <noscript>这个页面需要打开 JavaScript 才能显示数据。</noscript>
 <script src="d3.min.js"></script>
-<script src="app.js?v=76e0f315"></script>
+<script src="app.js?v=25805c21"></script>
 </body>
 </html>

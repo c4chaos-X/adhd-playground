@@ -305,6 +305,9 @@ const albumCard=()=>{const d=albumBest();if(!d.list.length)return null;const c=e
  (async()=>{if(made.key!==key){const blob=await albumPng(d);if(made.url)URL.revokeObjectURL(made.url);Object.assign(made,{key,blob,url:URL.createObjectURL(blob)});}img.src=made.url;})().catch(()=>{img.hidden=true;});
  b.onclick=img.onclick=()=>{if(made.blob)preview({blob:made.blob,file:`周深-Shen-iTunes专辑榜-${time.slice(0,10)}.png`,save:'确认下载',alt:img.alt});};
  r.append(b);c.append(el('h3','zs-h3','专辑《Shen》iTunes 专辑榜历史最高'),el('span','zs-sub',`${d.list.length} 个国家和地区上榜，${d.list.filter(q=>q.rank===1).length} 个第 1`),el('span','zs-ts','统计时间 '+stamp(time)),img,r);return c;};
+// 小图也是带水印和免责声明的版本，长按保存不会漏掉；看到时才生成，生成过的留着用
+const marked=new Map(),markShot=(src,times)=>{if(!marked.has(src)){const p=shotPng(src,times).then(blob=>({blob,url:URL.createObjectURL(blob)}));p.catch(()=>marked.delete(src));marked.set(src,p);}return marked.get(src);};
+const seenShot=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seenShot.unobserve(e.target);e.target.load();}}),{rootMargin:'300px'});
 dash.draw('shotlist',box=>{const g=ok('shots');box.replaceChildren();if(!g){box.textContent='—';return;}
  const first=albumCard();if(first)box.append(first);
  if(!g.length){box.append(el('p','zs-off','还没有新高，创新高后截图会自动出现在这里。'));return;}
@@ -315,8 +318,8 @@ dash.draw('shotlist',box=>{const g=ok('shots');box.replaceChildren();if(!g){box.
   const times=[...(s.asof?['统计时间 '+(day(s.asof)?`${s.asof.replace(/-/g,'/')} 的榜单`:stamp(s.asof))]:[]),'截图时间 '+stamp(s.at)];
   const c=el('div','zs-card'),img=el('img'),b=el('button','zs-btn','保存图片'),r=el('div','zs-row');
   // 点图或按钮都先打开预览；保存的是加了水印和免责声明的版本
-  img.src=src;img.alt='kworb 截图：周深 '+name;img.loading='lazy';img.style.cursor='zoom-in';b.type='button';b.textContent='预览 / 保存图片';
-  b.onclick=img.onclick=async()=>{try{await preview({blob:await shotPng(src,times),file:s.file,save:'确认下载',alt:img.alt});}catch(x){b.textContent='图片没有打开，请刷新页面再试';}};
+  img.load=()=>markShot(src,times).then(m=>{img.src=m.url;img.style.minHeight='';}).catch(()=>{});img.style.minHeight='160px';seenShot.observe(img);img.alt='kworb 截图：周深 '+name;img.style.cursor='zoom-in';b.type='button';b.textContent='预览 / 保存图片';
+  b.onclick=img.onclick=async()=>{try{await preview({blob:(await markShot(src,times)).blob,file:s.file,save:'确认下载',alt:img.alt});}catch(x){b.textContent='图片没有打开，请刷新页面再试';}};
   r.append(b);
   // 前 100 名完整名单；补截的那种，时间和名次可能和新高那次不同，所以单独写
   if(s.full){const q=s.full,w=el('button','zs-btn','查看完整名单'),late=q.rank!==s.rank;w.type='button';w.onclick=async()=>{try{await preview({blob:await shotPng('data/shots/'+encodeURIComponent(q.file),['统计时间 '+stamp(q.asof||q.at),'截图时间 '+stamp(q.at)]),file:q.file,save:'确认下载',alt:`kworb 截图：全球艺人榜完整名单，周深第 ${q.rank}`});}catch(x){w.textContent='图片没有打开，请刷新页面再试';}};r.append(w);
@@ -415,9 +418,21 @@ dash.draw('poster',box=>{const d=posterData(),btn=box.querySelector('button'),sa
 document.getElementById('poster-save').addEventListener('click',()=>{if(poster.blob)preview({blob:poster.blob,file:poster.file,alt:poster.alt,save:'确认下载'});});
 const p1=v=>v==null?'—':d3.format(Number.isInteger(v)?',':',.1f')(v);
 dash.draw('shotts',e=>{const g=ok('rank_list');e.textContent=g&&g[0]?'榜单时间 '+stamp(g[0].at):'—';});
-rows('shot','rank_list',4,(tb,d)=>{const top=d.filter(r=>r.list==='top'&&r.pos<=10),all=d.filter(r=>r.list==='around'),me=all.find(r=>r.artist==='Zhou Shen');const near=me?all.filter(r=>Math.abs(r.pos-me.pos)<=5&&!top.some(t=>t.pos===r.pos)):[];
- const put=r=>{const mine=r.artist==='Zhou Shen';row(tb,r.key,[['zs-n',num(r.pos)],['',mine?'周深 Zhou Shen':r.artist],['zs-n',p1(r.points)],['zs-n',mine?'—':(r.gap>0?'+':'')+p1(r.gap)]]);if(mine)tb.lastElementChild.className='zs-me';};
- top.forEach(put);if(near.length&&near[0].pos>11){const tr=el('tr','zs-gap'),td=el('td','','⋯');td.colSpan=4;tr.append(td);tb.append(tr);}near.forEach(put);});
+// 前 10 名、周深和他前后各 5 名；中间断开的地方放 null
+const rankRows=d=>{const top=d.filter(r=>r.list==='top'&&r.pos<=10),all=d.filter(r=>r.list==='around'),me=all.find(r=>r.artist==='Zhou Shen');const near=me?all.filter(r=>Math.abs(r.pos-me.pos)<=5&&!top.some(t=>t.pos===r.pos)):[];
+ return[...top,...(near.length&&near[0].pos>11?[null]:[]),...near].map(r=>r&&{key:r.key,mine:r.artist==='Zhou Shen',cells:[num(r.pos),r.artist==='Zhou Shen'?'周深 Zhou Shen':r.artist,p1(r.points),r.artist==='Zhou Shen'?'—':(r.gap>0?'+':'')+p1(r.gap)]});};
+rows('shot','rank_list',4,(tb,d)=>rankRows(d).forEach(r=>{if(!r){const tr=el('tr','zs-gap'),td=el('td','','⋯');td.colSpan=4;tr.append(td);tb.append(tr);return;}
+ row(tb,r.key,r.cells.map((t,i)=>[i===1?'':'zs-n',t]));if(r.mine)tb.lastElementChild.className='zs-me';}));
+function rankPng(d){const list=rankRows(d),W=1000,L=50,rowH=50,top=236,H=top+list.length*rowH+150,c=el('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),cols=[[L+90,'right'],[L+125,'left'],[W-L-190,'right'],[W-L-14,'right']];
+ const put=(t,x,y,px,{color='#1c2b45',weight=400,align='left',max=0}={})=>{g.font=`${weight} ${px}px ${SANS}`;const w=g.measureText(t).width;if(max&&w>max)g.font=`${weight} ${px*max/w}px ${SANS}`;g.fillStyle=color;g.textAlign=align;g.fillText(t,x,y);};
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);put('kworb 全球艺人榜',L,84,42,{weight:600});const me=list.find(r=>r&&r.mine);if(me)put(`周深 第 ${me.cells[0]}，${me.cells[2]} 分`,L,142,34,{weight:600,color:'#274f8f'});
+ ['名次','艺人','分数','比周深'].forEach((t,i)=>put(t,cols[i][0],top-22,25,{align:cols[i][1],color:'#4d5c75'}));
+ list.forEach((r,n)=>{const y=top+n*rowH;g.fillStyle='#d5deeb';g.fillRect(L,y,W-2*L,1);if(!r){put('⋯',W/2,y+33,28,{align:'center',color:'#4d5c75'});return;}
+  if(r.mine){g.fillStyle='#1c2b45';g.fillRect(L,y,W-2*L,rowH);}r.cells.forEach((t,i)=>put(t,cols[i][0],y+35,28,{align:cols[i][1],color:r.mine?'#fff':'#1c2b45',weight:r.mine?600:400,max:i===1?460:0}));});
+ [`统计时间 ${stamp(d[0].at)}`,'数据来源 kworb.net',...NOTICE].forEach((t,i)=>put(t,L,top+list.length*rowH+38+i*32,22,{color:'#4d5c75'}));watermark(g,W,H,'rgba(39,79,143,.13)');
+ return new Promise((yes,no)=>c.toBlob(b=>b?yes(b):no(new Error('blob')),'image/png'));}
+document.getElementById('rank-save').addEventListener('click',async()=>{const d=ok('rank_list');if(!d||!d.length)return;const me=d.find(r=>r.artist==='Zhou Shen');
+ await preview({blob:await rankPng(d),file:`周深-全球艺人榜-第${me?me.pos:''}名-${d[0].at.slice(0,16).replace(/[-:]/g,'')}.png`,save:'确认下载',alt:`kworb 全球艺人榜，周深第 ${me?me.pos:'—'}，${stamp(d[0].at)}`});});
 rows('rlog','rank_log',5,(tb,d)=>d.slice(0,200).forEach(r=>row(tb,r.id,[['zs-w',f(r.at,NY)],['zs-n',num(r.rank)],['zs-n',r.change==null?'—':r.change>0?'↑ '+r.change:r.change<0?'↓ '+(-r.change):'持平'],['zs-n',p1(r.points)],['',r.source]])));
 dash.draw('rlogn',e=>{const n=(ok('rank_log')||[]).length;e.textContent=n>200?`这里显示最近 200 次，全部 ${n} 次在“导出全部排名记录”里。`:'';});
 dash.draw('checked',e=>{const m=ok('meta');e.textContent=m&&m.checked?`最近一次自动检查：${stamp(m.checked)}`:'';});
