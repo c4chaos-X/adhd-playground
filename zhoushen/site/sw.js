@@ -8,7 +8,8 @@ self.addEventListener('push', e => e.waitUntil((async () => {
     const all = await (await fetch('data/shots.json?t=' + Date.now(), { cache: 'no-store' })).json();
     const end = Math.max(...all.map(s => +new Date(s.at)));
     const now = all.filter(s => end - new Date(s.at) < 6e5); // 同一次更新里截的
-    const line = s => s.chart + (s.song ? `《${s.song}》` : '') + `第 ${s.rank}` + (s.prev == null ? '（第一次上榜）' : `（之前最高第 ${s.prev}）`);
+    const line = s => s.key.startsWith('no1|') ? `《Shen》iTunes 专辑榜 ${s.rank} 个地区第 1` + (s.prev == null ? '' : `（之前最多 ${s.prev} 个）`) :
+      s.chart + (s.song ? `《${s.song}》` : '') + `第 ${s.rank}` + (s.prev == null ? '（第一次上榜）' : `（之前最高第 ${s.prev}）`);
     if (now.length) { body = now.map(line).join('\n'); tag = 'high-' + end; }
   } catch (x) { /* 读不到就用上面的通用文字 */ }
   await self.registration.showNotification(title, { body, tag, icon: 'icons/icon-192.png', data: './#highs' });
