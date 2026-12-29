@@ -287,28 +287,26 @@ rc('rkc','rank',{rank:true,zoom:true,name:'全球排名'});rc('ptc','points',{na
 document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{range=+b.dataset.range;document.querySelectorAll('[data-range]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));dash.draw('rkc');dash.draw('ptc');}));
 dash.draw('pick',sel=>{const g=ok('global_rank');sel.replaceChildren();if(!g)return;const seen=new Set();g.filter(r=>r.list).sort((a,b)=>new Date(b.at)-new Date(a.at)).filter((r,i)=>{const d=f(r.at,NY).split(' ')[0]+r.at.slice(0,4);const first=!seen.has(d);seen.add(d);return i<200||first;}).forEach((r,i)=>{const op=el('option','',f(r.at,NY)+' 美东'+(i?'':'（最新）'));op.value=i?r.id:'';sel.append(op);});sel.value=dash.params().snap||'';sel.onchange=()=>dash.setParams({snap:sel.value||null});});
 // 新高截图。手机上“保存图片”会打开系统的分享菜单，电脑上直接下载
-// “只看第 1 名”的图：专辑和六首歌在 iTunes 历史最高拿过第 1 的地区，中英文地名
+// 专辑《Shen》在各地 iTunes 专辑榜的历史最高名次：全部上过榜的地区，中英文地名都写
 const CN={香港:'中国香港',澳门:'中国澳门',台湾:'中国台湾'},EN={香港:'Hong Kong',澳门:'Macau',台湾:'Taiwan',中国大陆:'Mainland China',马来西亚:'Malaysia',新加坡:'Singapore',越南:'Vietnam',泰国:'Thailand',印度尼西亚:'Indonesia',菲律宾:'Philippines',柬埔寨:'Cambodia',老挝:'Laos',文莱:'Brunei',蒙古:'Mongolia',日本:'Japan',韩国:'South Korea',印度:'India',澳大利亚:'Australia',新西兰:'New Zealand',加拿大:'Canada',美国:'United States',英国:'United Kingdom',爱尔兰:'Ireland',法国:'France',德国:'Germany',意大利:'Italy',西班牙:'Spain',葡萄牙:'Portugal',荷兰:'Netherlands',比利时:'Belgium',瑞士:'Switzerland',奥地利:'Austria',瑞典:'Sweden',挪威:'Norway',丹麦:'Denmark',芬兰:'Finland',波兰:'Poland',捷克:'Czechia',匈牙利:'Hungary',希腊:'Greece',土耳其:'Turkey',俄罗斯:'Russia',卢森堡:'Luxembourg',阿联酋:'UAE',沙特阿拉伯:'Saudi Arabia',以色列:'Israel',南非:'South Africa',巴西:'Brazil',墨西哥:'Mexico'};
-const topOnes=()=>{const all=[...(ok('itunes_albums')||[]),...(ok('itunes_raw')||[])],order=Object.keys(EN),at=r=>{const i=order.indexOf(r);return i<0?999:i;};
- return{groups:[ALBUM,...NEW].map(song=>({song,regions:all.filter(r=>r.song===song&&r.points.some(p=>p[1]===1)).map(r=>r.region).sort((a,b)=>at(a)-at(b))})).filter(x=>x.regions.length),
-  at:Math.max(0,...all.filter(r=>r.song===ALBUM||NEW.includes(r.song)).map(r=>r.at))*1000};};
-function onesPng({groups,at}){
- const W=1000,L=50,cols=3,cw=(W-2*L)/cols,rowH=92,rows=x=>Math.ceil(x.regions.length/cols),hOf=x=>78+rows(x)*rowH+12,H=190+groups.reduce((n,x)=>n+hOf(x)+18,0)+140,c=el('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+const albumBest=()=>{const all=ok('itunes_albums')||[],order=Object.keys(EN),at=r=>{const i=order.indexOf(r);return i<0?999:i;};
+ return{list:all.map(r=>({region:r.region,rank:Math.min(...r.points.map(p=>p[1]).filter(x=>x!=null))})).filter(r=>isFinite(r.rank)).sort((a,b)=>a.rank-b.rank||at(a.region)-at(b.region)),at:Math.max(0,...all.map(r=>r.at))*1000};};
+function albumPng({list,at}){
+ const W=1000,L=50,cols=3,cw=(W-2*L)/cols,rowH=100,n1=list.filter(r=>r.rank===1).length,top=226,box=Math.ceil(list.length/cols)*rowH+28,H=top+box+150,c=el('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
  const put=(t,x,y,px,{color='#1c2b45',weight=400,max=0}={})=>{g.font=`${weight} ${px}px ${SANS}`;const w=g.measureText(t).width;if(max&&w>max)g.font=`${weight} ${px*max/w}px ${SANS}`;g.fillStyle=color;g.textAlign='left';g.fillText(t,x,y);return x+Math.min(w,max||w);};
- g.fillStyle='#fff';g.fillRect(0,0,W,H);put('周深《Shen》iTunes 历史最高第 1',L,86,44,{weight:600,max:W-2*L});put('整张专辑和单曲拿过第 1 名的国家和地区',L,138,28,{color:'#4d5c75'});
- let y=176;groups.forEach(x=>{const h=hOf(x),album=x.song===ALBUM;g.fillStyle=album?'#fff3b0':'#eef3fa';g.fillRect(L-20,y,W-2*L+40,h);
-  const e=put(album?'专辑《Shen》':`《${x.song}》`,album?L:L-10,y+52,34,{weight:600,max:560});put(`${x.regions.length} 个第 1`,e+16,y+52,28,{color:'#274f8f',weight:600});
-  x.regions.forEach((r,i)=>{const X=L+(i%cols)*cw,Y=y+78+Math.floor(i/cols)*rowH,n=put('#1',X,Y+38,34,{weight:700,color:'#a3161a'})+12;put(CN[r]||r,n,Y+37,32,{weight:600,max:X+cw-n-10});if(EN[r])put(EN[r],n,Y+68,22,{color:'#4d5c75',max:X+cw-n-10});});y+=h+18;});
- [`统计时间 ${stamp(new Date(at).toISOString())}`,'数据来源 iTunes（kworb）· 历史最高从 12/22 开始记录',...NOTICE].forEach((t,i)=>put(t,L-20,y+26+i*32,22,{color:'#4d5c75'}));watermark(g,W,H,'rgba(39,79,143,.13)');
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);put('周深专辑《Shen》iTunes 专辑榜历史最高',L-20,86,42,{weight:600,max:W-2*L+40});put('Zhou Shen · Album: SHEN - EP',L-20,132,26,{color:'#4d5c75'});
+ put(`${list.length} 个国家和地区上榜`+(n1?`，${n1} 个第 1`:''),L-20,188,34,{weight:600,color:'#274f8f'});g.fillStyle='#fff3b0';g.fillRect(L-20,top,W-2*L+40,box);
+ list.forEach((r,i)=>{const X=L+(i%cols)*cw,Y=top+14+Math.floor(i/cols)*rowH,n=Math.max(put('#'+r.rank,X,Y+44,34,{weight:700,color:'#a3161a'})+12,X+54);put(CN[r.region]||r.region,n,Y+43,32,{weight:600,max:X+cw-n-10});if(EN[r.region])put(EN[r.region],n,Y+76,23,{color:'#4d5c75',max:X+cw-n-10});});
+ [`统计时间 ${stamp(new Date(at).toISOString())}`,'数据来源 iTunes（kworb）',...NOTICE].forEach((t,i)=>put(t,L-20,top+box+34+i*32,22,{color:'#4d5c75'}));watermark(g,W,H,'rgba(39,79,143,.13)');
  return new Promise((yes,no)=>c.toBlob(b=>b?yes(b):no(new Error('blob')),'image/png'));}
-const ones={key:'',blob:null,url:''};
-const onesCard=()=>{const d=topOnes();if(!d.groups.length)return null;const c=el('div','zs-card'),img=el('img'),b=el('button','zs-btn','预览 / 保存图片'),r=el('div','zs-row'),key=JSON.stringify(d);
- img.alt='周深 iTunes 历史最高第 1：'+d.groups.map(x=>(x.song===ALBUM?'专辑《Shen》':`《${x.song}》`)+x.regions.map(q=>CN[q]||q).join('、')).join('；');img.style.cursor='zoom-in';b.type='button';
- (async()=>{if(ones.key!==key){const blob=await onesPng(d);if(ones.url)URL.revokeObjectURL(ones.url);Object.assign(ones,{key,blob,url:URL.createObjectURL(blob)});}img.src=ones.url;})().catch(()=>{img.hidden=true;});
- b.onclick=img.onclick=()=>{if(ones.blob)preview({blob:ones.blob,file:`周深-iTunes-第1名-${new Date(d.at).toISOString().slice(0,10)}.png`,save:'确认下载',alt:img.alt});};
- r.append(b);c.append(el('h3','zs-h3','iTunes 历史最高第 1（中文地名）'),el('span','zs-sub','只列拿过第 1 名的国家和地区'),el('span','zs-ts','统计时间 '+stamp(new Date(d.at).toISOString())),img,r);return c;};
+const made={key:'',blob:null,url:''};
+const albumCard=()=>{const d=albumBest();if(!d.list.length)return null;const c=el('div','zs-card'),img=el('img'),b=el('button','zs-btn','预览 / 保存图片'),r=el('div','zs-row'),key=JSON.stringify(d),time=new Date(d.at).toISOString();
+ img.alt='周深专辑《Shen》iTunes 专辑榜历史最高：'+d.list.map(q=>`${CN[q.region]||q.region} 第 ${q.rank}`).join('、');img.style.cursor='zoom-in';b.type='button';
+ (async()=>{if(made.key!==key){const blob=await albumPng(d);if(made.url)URL.revokeObjectURL(made.url);Object.assign(made,{key,blob,url:URL.createObjectURL(blob)});}img.src=made.url;})().catch(()=>{img.hidden=true;});
+ b.onclick=img.onclick=()=>{if(made.blob)preview({blob:made.blob,file:`周深-Shen-iTunes专辑榜-${time.slice(0,10)}.png`,save:'确认下载',alt:img.alt});};
+ r.append(b);c.append(el('h3','zs-h3','专辑《Shen》iTunes 专辑榜历史最高'),el('span','zs-sub',`${d.list.length} 个国家和地区上榜，${d.list.filter(q=>q.rank===1).length} 个第 1`),el('span','zs-ts','统计时间 '+stamp(time)),img,r);return c;};
 dash.draw('shotlist',box=>{const g=ok('shots');box.replaceChildren();if(!g){box.textContent='—';return;}
- const first=onesCard();if(first)box.append(first);
+ const first=albumCard();if(first)box.append(first);
  if(!g.length){box.append(el('p','zs-off','还没有新高，创新高后截图会自动出现在这里。'));return;}
  // 同一种榜只摆最高的那张，之前的收进下面的“归档”；都是最新的在前
  const best={},old=el('details','zs-archive'),grid=el('div','zs-shots');
@@ -319,8 +317,12 @@ dash.draw('shotlist',box=>{const g=ok('shots');box.replaceChildren();if(!g){box.
   // 点图或按钮都先打开预览；保存的是加了水印和免责声明的版本
   img.src=src;img.alt='kworb 截图：周深 '+name;img.loading='lazy';img.style.cursor='zoom-in';b.type='button';b.textContent='预览 / 保存图片';
   b.onclick=img.onclick=async()=>{try{await preview({blob:await shotPng(src,times),file:s.file,save:'确认下载',alt:img.alt});}catch(x){b.textContent='图片没有打开，请刷新页面再试';}};
-  r.append(b);c.append(el('h3','zs-h3',name),el('span','zs-sub',no1?(s.prev==null?'整张专辑和六首歌在各地的名次':`之前最多 ${s.prev} 个地区第 1`):s.prev==null?'第一次上榜':`之前最高第 ${num(s.prev)}`),...times.map(t=>el('span','zs-ts',t)),img,r);(best[s.key]===s?box:grid).append(c);});
- if(grid.childElementCount){old.append(el('summary','',`归档：以前的新高（${grid.childElementCount} 张）`),grid);box.append(old);}});
+  r.append(b);
+  // 前 100 名完整名单；补截的那种，时间和名次可能和新高那次不同，所以单独写
+  if(s.full){const q=s.full,w=el('button','zs-btn','查看前 100 名完整名单'),late=q.rank!==s.rank;w.type='button';w.onclick=async()=>{try{await preview({blob:await shotPng('data/shots/'+encodeURIComponent(q.file),['统计时间 '+stamp(q.asof||q.at),'截图时间 '+stamp(q.at)]),file:q.file,save:'确认下载',alt:`kworb 截图：全球艺人榜前 100 名，周深第 ${q.rank}`});}catch(x){w.textContent='图片没有打开，请刷新页面再试';}};r.append(w);
+   if(late)r.append(el('span','zs-ts',`完整名单是 ${stamp(q.asof||q.at)} 的榜，那时第 ${q.rank}`));}
+  c.append(el('h3','zs-h3',name),el('span','zs-sub',no1?(s.prev==null?'整张专辑和六首歌在各地的名次':`之前最多 ${s.prev} 个地区第 1`):s.prev==null?'第一次上榜':`之前最高第 ${num(s.prev)}`),...times.map(t=>el('span','zs-ts',t)),img,r);(best[s.key]===s&&!(no1&&first)?box:grid).append(c);});
+ if(grid.childElementCount){old.append(el('summary','',`归档：以前的新高和原始截图（${grid.childElementCount} 张）`),grid);box.append(old);}});
 // 每日海报：用当前页面的数据在浏览器里画，宽 1500，高度跟着歌曲数量变。版式来自画布“SHEN 每日海报”，数字是画布上量的位置
 const poster={key:null,blob:null,file:'',alt:''};
 // 歌单来自最上面的 SONGS；4 首起自动换成两列歌单

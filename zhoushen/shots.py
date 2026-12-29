@@ -22,8 +22,8 @@ from spotify_page import Chrome
 
 ADS = ["*googlesyndication*", "*doubleclick*", "*google-analytics*", "*googletagmanager*", "*adservice*"]
 
-# 只留标题、表头、前 10 名和他前后各 5 名，中间用 ⋯ 代替；他那一行标黄。返回截图范围和页面上的真实名次
-FRAME_JS = """((want, stamp) => {
+# 只留标题、表头、前 top 名（平时 10，完整名单 100）和他前后各 5 名，中间用 ⋯ 代替；他那一行标黄。返回截图范围和页面上的真实名次
+FRAME_JS = """((want, stamp, top) => {
   const title = document.querySelector('.pagetitle'), table = document.querySelector('table.sortable');
   if (!title || !table || document.readyState === 'loading') return null;
   const rows = [...table.tBodies[0].rows];
@@ -32,9 +32,10 @@ FRAME_JS = """((want, stamp) => {
   if (me < 0) return {missing: true};
   const rank = Number(rows[me].cells[0].textContent);
   document.querySelectorAll('#mainmenu,#submenu,#submenu2,#topbannerad,ins,iframe').forEach(e => e.remove());
+  const near = top >= 100 && me < top ? 0 : 5;  // 他已在完整名单里时，名单正好 100 名
   let gap = false;
   rows.forEach((r, i) => {
-    if (i < 10 || Math.abs(i - me) <= 5) { gap = false; return; }
+    if (i < top || Math.abs(i - me) <= near) { gap = false; return; }
     if (!gap && i < me) {
       const g = document.createElement('tr'), d = document.createElement('td');
       d.colSpan = r.cells.length; d.textContent = '\\u22ef'; d.style.textAlign = 'center';
@@ -51,7 +52,7 @@ FRAME_JS = """((want, stamp) => {
   const a = title.getBoundingClientRect(), b = table.getBoundingClientRect(), f = foot.getBoundingClientRect();
   const x = Math.max(0, Math.min(a.left, b.left) - 14), y = Math.max(0, a.top - 14);
   return {rank, title: title.textContent, x, y, width: Math.max(a.right, b.right) + 14 - x, height: f.bottom + 12 - y};
-})(%s, %s)"""
+})(%s, %s, %d)"""
 
 
 # 总结页：只留专辑和重点歌曲这几栏，专辑在最前，每行 4 栏。返回截图范围和专辑拿第 1 的地区数
@@ -133,13 +134,40 @@ def chart_time(title, fallback):
         return "-".join(m.groups()) if m else fallback
 
 
+def lacks_list(board):
+    """个人排名最高的那张，如果还没有前 100 名的完整名单，返回它的编号。"""
+    mine = [s for s in board.load("shots.json") if s["key"] == "global"]
+    top = min(mine, key=lambda s: (s["rank"], -datetime.fromisoformat(s["at"].replace("Z", "+00:00")).timestamp()), default=None)
+    return top["id"] if top and not top.get("full") else None
+
+
+def shoot_list(c, board, sid):
+    """截下现在榜单的前 100 名，挂在那张新高截图下面。补截的可能比新高那次晚，所以名次和时间单独记。"""
+    now = datetime.now(timezone.utc)
+    url = BASE + "itunes/extended.html"
+    stamp = f"{url}  |  Screenshot {now.astimezone(ZoneInfo('America/New_York')):%Y-%m-%d %H:%M %Z}"
+    box = c.read(url, FRAME_JS % (json.dumps("Zhou Shen"), json.dumps(stamp), 100), bool, 45)
+    if not box or box.get("missing"):
+        raise RuntimeError("页面没打开" if not box else "页面上已经没有他")
+    name = f"{now:%Y%m%dT%H%MZ}-global-top100.png"
+    (board.root / "shots" / name).write_bytes(snap(c, box))
+    shots = board.load("shots.json")
+    next(s for s in shots if s["id"] == sid)["full"] = {"file": name, "rank": box["rank"], "asof": chart_time(box["title"], None), "at": iso(now)}
+    board.save("shots.json", shots)
+
+
+def snap(c, box):
+    clip = {k: box[k] for k in ("x", "y", "width", "height")}
+    return base64.b64decode(c.call("Page.captureScreenshot", format="png", captureBeyondViewport=True, clip={**clip, "scale": 2})["data"])
+
+
 def shoot(c, job, folder):
     now = datetime.now(timezone.utc)
     et = now.astimezone(ZoneInfo("America/New_York"))
     url = BASE + job["path"]
     stamp = f"{url}  |  Screenshot {et:%Y-%m-%d %H:%M %Z}"
     summary = job["key"].startswith("no1|")
-    js = SUMMARY_JS % (json.dumps(f"{ALBUM} - EP"), json.dumps(NEW), json.dumps(stamp)) if summary else FRAME_JS % (json.dumps(job["want"]), json.dumps(stamp))
+    js = SUMMARY_JS % (json.dumps(f"{ALBUM} - EP"), json.dumps(NEW), json.dumps(stamp)) if summary else FRAME_JS % (json.dumps(job["want"]), json.dumps(stamp), 10)
     box = c.read(url, js, bool, 45)
     if not box or box.get("missing"):
         raise RuntimeError("页面没打开" if not box else "页面上已经没有他")
@@ -147,8 +175,7 @@ def shoot(c, job, folder):
         raise RuntimeError(f"打开页面时是 {box['rank']} 个地区第 1，不是新高")
     if not summary and job["prev"] is not None and box["rank"] >= job["prev"]:
         raise RuntimeError(f"打开页面时已变成第 {box['rank']}，不再是新高")
-    clip = {k: box[k] for k in ("x", "y", "width", "height")}
-    png = base64.b64decode(c.call("Page.captureScreenshot", format="png", captureBeyondViewport=True, clip={**clip, "scale": 2})["data"])
+    png = snap(c, box)
     slug = job["key"].split("|")[0] + ("-" + job["song"].lower().replace(" ", "-") if job["song"] else "")
     name = f"{now:%Y%m%dT%H%MZ}-{slug}-{box['rank']}.png"
     folder.mkdir(parents=True, exist_ok=True)
@@ -164,11 +191,11 @@ def main():
     ap.add_argument("--pending", action="store_true")
     a = ap.parse_args()
     board = Board(a.data)
-    jobs = pending(board)
+    jobs, todo = pending(board), lacks_list(board)
     if a.pending:
-        print("yes" if jobs else "no")
+        print("yes" if jobs or todo else "no")
         return 0
-    if not jobs:
+    if not jobs and not todo:
         print("没有新高")
         return 0
     made = 0
@@ -187,6 +214,13 @@ def main():
                 print(f"新高，已截图：{what}")
             except Exception as e:  # 一张没截成不影响别的；名次还在新高时下个小时会再试
                 print(f"::warning::新高但没截成：{what}（{e}）")
+        todo = lacks_list(board)
+        if todo:
+            try:
+                shoot_list(c, board, todo)
+                print("已截前 100 名完整名单")
+            except Exception as e:
+                print(f"::warning::完整名单没截成，下次再试（{e}）")
     if made and os.environ.get("GITHUB_OUTPUT"):  # 告诉后面的步骤：发布完要发手机通知
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write(f"new={made}\n")
