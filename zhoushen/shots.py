@@ -32,10 +32,10 @@ FRAME_JS = """((want, stamp, top) => {
   if (me < 0) return {missing: true};
   const rank = Number(rows[me].cells[0].textContent);
   document.querySelectorAll('#mainmenu,#submenu,#submenu2,#topbannerad,ins,iframe').forEach(e => e.remove());
-  const near = top >= 100 && me < top ? 0 : 5;  // 他已在完整名单里时，名单正好 100 名
+  if (top >= 100) top = Math.max(top, me + 6);  // 完整名单：至少到第 100 名，不够就连续列到他后面第 5 名
   let gap = false;
   rows.forEach((r, i) => {
-    if (i < top || Math.abs(i - me) <= near) { gap = false; return; }
+    if (i < top || Math.abs(i - me) <= 5) { gap = false; return; }
     if (!gap && i < me) {
       const g = document.createElement('tr'), d = document.createElement('td');
       d.colSpan = r.cells.length; d.textContent = '\\u22ef'; d.style.textAlign = 'center';
@@ -135,14 +135,14 @@ def chart_time(title, fallback):
 
 
 def lacks_list(board):
-    """个人排名最高的那张，如果还没有前 100 名的完整名单，返回它的编号。"""
+    """个人排名最高的那张，如果还没有完整名单（或是旧规则截的），返回它的编号。"""
     mine = [s for s in board.load("shots.json") if s["key"] == "global"]
     top = min(mine, key=lambda s: (s["rank"], -datetime.fromisoformat(s["at"].replace("Z", "+00:00")).timestamp()), default=None)
-    return top["id"] if top and not top.get("full") else None
+    return top["id"] if top and (top.get("full") or {}).get("after") != 5 else None
 
 
 def shoot_list(c, board, sid):
-    """截下现在榜单的前 100 名，挂在那张新高截图下面。补截的可能比新高那次晚，所以名次和时间单独记。"""
+    """截下现在榜单的前 100 名（他后面不足 5 名时多列到第 5 名），挂在那张新高截图下面。补截的可能比新高那次晚，所以名次和时间单独记。"""
     now = datetime.now(timezone.utc)
     url = BASE + "itunes/extended.html"
     stamp = f"{url}  |  Screenshot {now.astimezone(ZoneInfo('America/New_York')):%Y-%m-%d %H:%M %Z}"
@@ -152,7 +152,7 @@ def shoot_list(c, board, sid):
     name = f"{now:%Y%m%dT%H%MZ}-global-top100.png"
     (board.root / "shots" / name).write_bytes(snap(c, box))
     shots = board.load("shots.json")
-    next(s for s in shots if s["id"] == sid)["full"] = {"file": name, "rank": box["rank"], "asof": chart_time(box["title"], None), "at": iso(now)}
+    next(s for s in shots if s["id"] == sid)["full"] = {"file": name, "rank": box["rank"], "asof": chart_time(box["title"], None), "at": iso(now), "after": 5}
     board.save("shots.json", shots)
 
 

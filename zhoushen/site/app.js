@@ -319,7 +319,7 @@ dash.draw('shotlist',box=>{const g=ok('shots');box.replaceChildren();if(!g){box.
   b.onclick=img.onclick=async()=>{try{await preview({blob:await shotPng(src,times),file:s.file,save:'确认下载',alt:img.alt});}catch(x){b.textContent='图片没有打开，请刷新页面再试';}};
   r.append(b);
   // 前 100 名完整名单；补截的那种，时间和名次可能和新高那次不同，所以单独写
-  if(s.full){const q=s.full,w=el('button','zs-btn','查看前 100 名完整名单'),late=q.rank!==s.rank;w.type='button';w.onclick=async()=>{try{await preview({blob:await shotPng('data/shots/'+encodeURIComponent(q.file),['统计时间 '+stamp(q.asof||q.at),'截图时间 '+stamp(q.at)]),file:q.file,save:'确认下载',alt:`kworb 截图：全球艺人榜前 100 名，周深第 ${q.rank}`});}catch(x){w.textContent='图片没有打开，请刷新页面再试';}};r.append(w);
+  if(s.full){const q=s.full,w=el('button','zs-btn','查看完整名单'),late=q.rank!==s.rank;w.type='button';w.onclick=async()=>{try{await preview({blob:await shotPng('data/shots/'+encodeURIComponent(q.file),['统计时间 '+stamp(q.asof||q.at),'截图时间 '+stamp(q.at)]),file:q.file,save:'确认下载',alt:`kworb 截图：全球艺人榜完整名单，周深第 ${q.rank}`});}catch(x){w.textContent='图片没有打开，请刷新页面再试';}};r.append(w);
    if(late)r.append(el('span','zs-ts',`完整名单是 ${stamp(q.asof||q.at)} 的榜，那时第 ${q.rank}`));}
   c.append(el('h3','zs-h3',name),el('span','zs-sub',no1?(s.prev==null?'整张专辑和六首歌在各地的名次':`之前最多 ${s.prev} 个地区第 1`):s.prev==null?'第一次上榜':`之前最高第 ${num(s.prev)}`),...times.map(t=>el('span','zs-ts',t)),img,r);(best[s.key]===s&&!(no1&&first)?box:grid).append(c);});
  if(grid.childElementCount){old.append(el('summary','',`归档：以前的新高和原始截图（${grid.childElementCount} 张）`),grid);box.append(old);}});
