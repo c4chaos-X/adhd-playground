@@ -234,6 +234,11 @@ def spotify_slot(now, hour=16, minute=10):
     return iso(slot if t >= slot else slot - timedelta(days=1))
 
 
+def spotify_done(at):
+    """at 这条记录是不是最近一次公布的数字。Spotify 有时会早几个小时公布，所以 13:10 以后读到的新数字也算。"""
+    return at >= spotify_slot(datetime.fromtimestamp(ts(spotify_slot(datetime.now(UTC))), UTC), 13, 10)
+
+
 def add_metric(hist, series, at, value):
     """数值没变时只把最后一次的时间往后移，不重复堆记录。"""
     mine = [r for r in hist if r["series"] == series]
@@ -314,8 +319,9 @@ def missing(bad):
 # ---------- 各平台 ----------
 
 class Board:
-    def __init__(self, root):
+    def __init__(self, root, force=False):
         self.root = Path(root)
+        self.force = force  # 点名只抓某些平台时，Spotify 不看钟点，马上读
 
     def load(self, name):
         return json.loads((self.root / name).read_text(encoding="utf-8"))
@@ -572,7 +578,7 @@ class Board:
             want = {}
             for song, (pid, file, _) in TRACKS.items():
                 log = self.load(file)
-                if not log or log[-1]["at"] < spotify_slot(datetime.now(UTC)):
+                if self.force or not log or not spotify_done(log[-1]["at"]):
                     want[song] = urls[pid], bool(log)
             try:
                 self._spotify_read = spotify_page.read_all(want)
@@ -584,7 +590,7 @@ class Board:
         """热门前 10 首的名单和累计播放。每天美东 16:10 后读，读到新数字之前每小时再试；美东 11:10 那次定时（通常 12 点前后才真正跑起来）也读一次，看名单有没有变。"""
         now = datetime.now(UTC)
         read = next(p for p in self.load("platforms.json") if p["id"] == "spotify_artist")["captured"] or ""
-        if max(r["at"] for r in self.load("song_history.json")) >= spotify_slot(now) and read >= spotify_slot(now, 11, 10):
+        if not self.force and spotify_done(max(r["at"] for r in self.load("song_history.json"))) and read >= spotify_slot(now, 11, 10):
             return None
         rows = self._pages()[0]
         if len(rows) < 10:
@@ -624,7 +630,7 @@ class Board:
         """一首歌的累计播放。读取时间同上；手动填过当天的数字也算读到。"""
         _, file, _ = TRACKS[song]
         log = self.load(file)
-        if log and log[-1]["at"] >= spotify_slot(datetime.now(UTC)):
+        if not self.force and log and spotify_done(log[-1]["at"]):
             return None
         n = self._pages()[1].get(song)
         if n is None:
@@ -864,7 +870,7 @@ def main():
     ap.add_argument("--only", help="只抓这些平台，逗号分隔")
     ap.add_argument("--quick", action="store_true", help="只抓更新快的榜；要是全部平台超过 70 分钟没抓过，就改成全抓")
     a = ap.parse_args()
-    board = Board(a.data)
+    board = Board(a.data, force=bool(a.only))
     names = a.only.split(",") if a.only else AUTO
     if a.quick and not a.only:
         full = board.load("meta.json").get("full")
